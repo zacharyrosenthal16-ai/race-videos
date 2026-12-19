@@ -1,0 +1,23 @@
+{
+ "season": 2,
+ "round": 1,
+ "to_win": 5,
+ "wins": {
+  "P": 1,
+  "G": 0,
+  "O": 0
+ },
+ "last_winner": "P",
+ "history": [
+  {
+   "date": "2026-12-19",
+   "season": 2,
+   "round": 1,
+   "winner": "P",
+   "margin": 0.028,
+   "file": "s2r1.mp4",
+   "title": "Lost by 0.03 seconds \ud83d\ude2d Green fans, was that robbery? #shorts #satisfying",
+   "youtube_id": null
+  }
+ ]
+}
