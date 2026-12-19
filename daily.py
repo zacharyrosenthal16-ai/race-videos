@@ -15,7 +15,7 @@ NR = len(sim3.RADII)
 
 def load():
     if os.path.exists(STATE): return json.load(open(STATE))
-    return {"season": 2, "round": 0, "to_win": 5, "wins": {"P": 0, "G": 0, "O": 0}, "last_winner": None, "history": []}
+    return {"season": 2, "round": 0, "to_win": 7, "wins": {"P": 0, "G": 0, "O": 0}, "last_winner": None, "history": []}
 
 def save(st): json.dump(st, open(STATE, "w"), indent=1)
 
@@ -67,7 +67,7 @@ def make():
     new = dict(wins); new[w] += 1
     champ = new[w] >= st["to_win"]
     win_text = f"{cw} WINS SEASON {s}!" if champ else f"{cw} WINS BY {m:.2f}s"
-    next_text = f"SEASON {s + 1} TOMORROW" if champ else f"ROUND {r + 1} TOMORROW"
+    next_text = f"SEASON {s + 1} IS NEXT" if champ else f"ROUND {r + 1} IS NEXT"
     os.makedirs(os.path.join(ROOT, "videos"), exist_ok=True)
     fname = f"s{s}r{r}.mp4"
     tmp = "/tmp/race_"
