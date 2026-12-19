@@ -1,13 +1,13 @@
 {
  "season": 2,
- "round": 2,
+ "round": 3,
  "to_win": 7,
  "wins": {
-  "P": 1,
+  "P": 2,
   "G": 1,
   "O": 0
  },
- "last_winner": "G",
+ "last_winner": "P",
  "history": [
   {
    "date": "2026-12-19",
@@ -27,6 +27,16 @@
    "margin": 0.041,
    "file": "s2r2.mp4",
    "title": "Photo finish! Green by 0.04s \ud83d\ude33 Who are you riding with? #shorts #physics",
+   "youtube_id": null
+  },
+  {
+   "date": "2026-12-19",
+   "season": 2,
+   "round": 3,
+   "winner": "P",
+   "margin": 0.016,
+   "file": "s2r3.mp4",
+   "title": "Pink won by 0.02 seconds \ud83d\ude33 Team pink or team orange? #shorts #satisfying",
    "youtube_id": null
   }
  ]
