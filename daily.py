@@ -67,7 +67,7 @@ def make():
     new = dict(wins); new[w] += 1
     champ = new[w] >= st["to_win"]
     win_text = f"{cw} WINS SEASON {s}!" if champ else f"{cw} WINS BY {m:.2f}s"
-    next_text = f"SEASON {s + 1} IS NEXT" if champ else f"ROUND {r + 1} IS NEXT"
+    next_text = f"SEASON {s + 1} TOMORROW" if champ else f"ROUND {r + 1} TOMORROW"
     os.makedirs(os.path.join(ROOT, "videos"), exist_ok=True)
     fname = f"s{s}r{r}.mp4"
     tmp = "/tmp/race_"
@@ -95,7 +95,14 @@ def make():
     print("UPLOAD_JSON " + json.dumps(dict(video_url=REPO_RAW + fname, title=title[:100], description=desc, tags=tags)))
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["record"]:
+    if sys.argv[1:2] == ["rollback"]:
+        # upload failed: undo the last round so the season stays in order on YouTube
+        st = load(); h = st["history"].pop()
+        if h.get("youtube_id"): raise SystemExit("last round was uploaded; not rolling back")
+        st["round"] -= 1; st["wins"][h["winner"]] -= 1
+        st["last_winner"] = st["history"][-1]["winner"] if st["history"] else None
+        save(st); push(f"rollback round {h['round']} (upload failed)")
+    elif sys.argv[1:2] == ["record"]:
         st = load(); st["history"][-1]["youtube_id"] = sys.argv[2]; save(st); push("record youtube id " + sys.argv[2])
     else:
         make()
