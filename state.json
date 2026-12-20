@@ -1,13 +1,13 @@
 {
  "season": 2,
- "round": 3,
+ "round": 4,
  "to_win": 7,
  "wins": {
   "P": 2,
   "G": 1,
-  "O": 0
+  "O": 1
  },
- "last_winner": "P",
+ "last_winner": "O",
  "history": [
   {
    "date": "2026-12-19",
@@ -37,6 +37,16 @@
    "margin": 0.016,
    "file": "s2r3.mp4",
    "title": "Pink won by 0.02 seconds \ud83d\ude33 Team pink or team orange? #shorts #satisfying",
+   "youtube_id": null
+  },
+  {
+   "date": "2026-12-19",
+   "season": 2,
+   "round": 4,
+   "winner": "O",
+   "margin": 0.016,
+   "file": "s2r4.mp4",
+   "title": "Lost by 0.02 seconds \ud83d\ude2d Pink fans, was that robbery? #shorts #satisfying",
    "youtube_id": null
   }
  ]
