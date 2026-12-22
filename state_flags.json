@@ -1,5 +1,5 @@
 {
- "n": 1,
+ "n": 2,
  "history": [
   {
    "date": "2026-12-21",
@@ -19,6 +19,23 @@
    "file": "flags1.mp4",
    "title": "Pick a country before the box breaks \ud83d\udc47 #shorts #satisfying",
    "youtube_id": "bR8-Gfq6268"
+  },
+  {
+   "date": "2026-12-22",
+   "k": 2,
+   "names": [
+    "UKRAINE",
+    "USA",
+    "JAPAN",
+    "FRANCE",
+    "RUSSIA",
+    "FINLAND"
+   ],
+   "shape": "oct",
+   "winner": "FRANCE",
+   "file": "flags2.mp4",
+   "title": "Last flag inside wins \ud83c\udf0e Which one is yours? #shorts #satisfying",
+   "youtube_id": null
   }
  ]
 }
