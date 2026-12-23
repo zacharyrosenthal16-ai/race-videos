@@ -211,6 +211,27 @@ def s11(cr, t, u, ov):
     ov.append((tl("FOLLOW FOR MORE", 120, (255, 215, 90), stroke=12), 540, 360, pop(u - 0.1, 0.25), 1))
 
 SCENES = [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, sP, s10, s11]
+
+# Camera: every scene gets movement. Styles cycle per scene unless CAM_STYLE[i] is set.
+# "punch" = quick zoom-in that settles, "push" = slow push-in, "pull" = slow pull-out,
+# "panl"/"panr" = slow sideways drift, "shake" = punch + short shake (for impacts).
+CAM_CYCLE = ["punch", "panr", "push", "panl", "pull", "punch", "push"]
+CAM_STYLE = {}
+def cam(cr, i, u):
+    dur = max(0.6, scene_end(i) - ST[i]); k = min(1.0, max(0.0, u / dur))
+    e = 1 - (1 - k) ** 2
+    st = CAM_STYLE.get(i, CAM_CYCLE[i % len(CAM_CYCLE)])
+    z, dx, dy = 1.04, 0.0, 0.0
+    if st in ("punch", "shake"):
+        p = min(1.0, u / 0.35); z = 1.04 + 0.10 * (1 - (1 - p) ** 3) - 0.04 * e
+        if st == "shake" and u < 0.5:
+            amp = 14 * (1 - u / 0.5); dx = amp * math.sin(u * 90); dy = amp * math.cos(u * 77)
+    elif st == "push": z = 1.03 + 0.09 * e
+    elif st == "pull": z = 1.12 - 0.08 * e
+    elif st == "panl": z = 1.08; dx = 40 - 80 * e
+    elif st == "panr": z = 1.08; dx = -40 + 80 * e
+    cr.translate(W / 2 + dx, H / 2 + dy); cr.scale(z, z); cr.translate(-W / 2, -H / 2)
+
 def scene_at(t):
     i = 0
     for k in range(len(ST)):
@@ -220,8 +241,7 @@ def scene_at(t):
 def frame(fi):
     t = fi / FPS; i = scene_at(t); u = t - (ST[i] - 0.12)
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); cr = cairo.Context(surf)
-    z = 1.0 + 0.05 * min(1, u / max(0.5, scene_end(i) - ST[i]))
-    cr.translate(W / 2, H / 2); cr.scale(z, z); cr.translate(-W / 2, -H / 2)
+    cam(cr, i, u)
     ov = []
     SCENES[i](cr, t, u, ov)
     surf.flush()
