@@ -1,0 +1,23 @@
+# Daily history video (TikTok @historytheyhid + YouTube Short)
+
+## Format that works (from data)
+- 62 to 75 seconds (TikTok Creator Rewards only pays on videos over 1 minute).
+- First frame: the most shocking visual already on screen + big claim text. Never open with a date.
+- Claim-first first line ("This man drank radioactive water every day... until his jaw fell off.").
+- 12 to 15 short lines, one scene per line, fast cuts, camera zoom/pan on every scene.
+- Text on screen: short headline per scene (top), auto captions (bottom, from render.py).
+- End line: a question viewers want to answer OR a tease of tomorrow's story, then "Follow for more history they didn't teach you."
+- Topics: dark/weird medical, scams, strange wars, disasters, inventions. NO sexual or childbirth angles (they get held for review). No cursing. Fact-check every claim with web search; say "reportedly" when disputed.
+- Put names/keywords in on-screen text and caption for TikTok search.
+
+## Pipeline
+1. `pip install --break-system-packages numpy pillow cairocffi opencv-python-headless soundfile`
+2. Pick a topic not in topics.json "done" (prefer "ideas", or research a fresher one). Web-search the facts.
+3. Write 12-15 lines, under 1000 characters total (one voiceover = 14 credits).
+4. vidIQ: `vidiq_daily_credits_claim`, then `vidiq_voiceover_generate` with voiceId `JBFqnCBsd6RMkjVDRZzb`, `scriptLines`, maxCredits 28.
+5. Save {"text": lines, "urls": [result.lines[i].audioUrl]} to WORK/lines.json, run `python3 fetch_vo.py WORK WORK/lines.json`.
+6. `cp example_render.py WORK/render.py`. Replace everything between `GAP_AFTER = [` (keep one 0.15 gap per line, 0.0 last) and the `SCENES = [...]` line with new scenes (one function per line), and the fx lines in audio() with sounds for the new story. Reuse lib drawings (draw.py: sky/hills/ground/cloud/sun; draw2.person; draw3.mp medieval people; draw10: kansas, clinic, doctor, goat, radio_tower, airplane, ballot, money, desert; draw11: mansion, glow, bottle, tycoon, horse, skull_xray, coffin, graveyard, scientist, newspaper; draw12: cottage, palace, bed, rabbit, doc_wig, king, letter, table, london). Add new drawings to a new lib/drawNN.py.
+7. Check frames: `python3 render.py sheet 0.05,5,15,30,45,60` and look at sheet.jpg. Fix overlaps (top text y 200-470, captions near y 1730).
+8. `python3 build.py WORK "Title"` -> history/videos/<slug>.mp4. git add/commit/push.
+9. Post to TikTok via Windsor `tiktok_organic_create_video_post` (account from get_connectors tiktok_organic) with video_url = https://raw.githubusercontent.com/zacharyrosenthal16-ai/race-videos/main/history/videos/<slug>.mp4. If TikTok refuses the URL, send the file to Zach with SendUserFile + caption to post manually.
+10. Send Zach: the file, the TikTok caption, and the YouTube Short title (he uploads to YouTube himself). Add the topic to topics.json "done" with a note, commit, push.
