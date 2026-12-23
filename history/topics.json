@@ -19,13 +19,17 @@
    "date": "2026-12-23",
    "title": "The London Beer Flood (Meux Horse Shoe Brewery, 1814)",
    "notes": "65s, midday. Free Chatterbox voice, 15 lines (~1400 chars; Chatterbox reads ~21 chars/sec, so ~1100 chars would come in under 60s). Hook: beer wave crashing into slum, 'A WAVE OF BEER KILLED 8 PEOPLE'. Posted automatically via Windsor. New drawings in lib/draw13.py (vat, beer_wave, brick_wall, slum, pint, candle, pub_sign, gavel, teacup)."
+  },
+  {
+   "date": "2026-12-23",
+   "title": "The CIA Spy Cat (Operation Acoustic Kitty)",
+   "notes": "64s, afternoon. Free Chatterbox voice, 14 lines (~1310 chars; ~1140 chars came out at 56s, so aim for ~1300). Hook: wired cat on operating table with soundwaves, 'THE CIA TURNED A CAT INTO A SPY MIC'. Taxi story (Marchetti) vs Wallace's 'lived a long, happy life' as the ending question. Sent to Zach for manual upload. New drawings in lib/draw14.py (cat w/ implants, cia_lab, op_table, embassy, park, tree, bench, spy, taxi, mic, transmitter, soundwaves, food_bowl, fish, memo, kremlin_map)."
   }
  ],
  "ideas": [
   "The Great Stink of London 1858",
   "The war that started over a pig (Pig War 1859)",
   "The man who survived both atomic bombs (Tsutomu Yamaguchi)",
-  "Operation Acoustic Kitty (CIA spy cat)",
   "The Great Kentucky Meat Shower 1876 (already viral 12/17, use later)",
   "Phineas Gage iron rod (viral 12/18, use later)",
   "The Tanganyika laughter epidemic 1962",
