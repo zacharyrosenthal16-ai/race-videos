@@ -3,7 +3,7 @@
 ## Format that works (from data)
 GOAL: 1,000 followers on @historytheyhid7 (real handle has a 7). As of 2026-12-23: 5 videos, 0 followers, 126 likes, account in good standing.
 Data so far: best videos got 590-705 views but avg watch was only ~20s of 53-58s and 5-7% finished. Retention is the main limit, so every rule below serves it.
-- 61 to 64 seconds (TikTok Creator Rewards only pays on videos over 1 minute; shorter = higher completion). About 1,250-1,300 characters with the free voice.
+- 62 to 66 seconds (TikTok Creator Rewards only pays on videos over 1 minute; shorter = higher completion). About 1,250-1,300 characters with the free voice.
 - First frame: the most shocking visual already on screen + big claim text. Never open with a date.
 - Claim-first first line, under 2 seconds spoken (about 40 characters): "The CIA turned a cat into a spy." Put the explanation in line 2.
 - Scene 1 must change visually within 1.5 seconds (a second beat, cut, or pop-in), so the opening never looks static.
