@@ -12,7 +12,7 @@
 
 ## Pipeline
 1. `pip install --break-system-packages numpy pillow cairocffi opencv-python-headless soundfile`
-2. Pick a topic not in topics.json "done" (prefer "ideas", or research a fresher one). Web-search the facts.
+2. If topics.json has a "next" entry whose use_on date is today or earlier, use it (then delete "next"). Otherwise pick a topic not in topics.json "done" (prefer "ideas", or research a fresher one). Web-search the facts.
 3. Write 12-15 lines, under 1000 characters total (one voiceover = 14 credits).
 4. vidIQ: `vidiq_daily_credits_claim`, then `vidiq_voiceover_generate` with voiceId `JBFqnCBsd6RMkjVDRZzb`, `scriptLines`, maxCredits 28.
 5. Save {"text": lines, "urls": [result.lines[i].audioUrl]} to WORK/lines.json, run `python3 fetch_vo.py WORK WORK/lines.json`.
