@@ -13,9 +13,9 @@
 ## Pipeline
 1. `pip install --break-system-packages numpy pillow cairocffi opencv-python-headless soundfile`
 2. If topics.json has a "next" entry whose use_on date is today or earlier, use it (then delete "next"). Otherwise pick a topic not in topics.json "done" (prefer "ideas", or research a fresher one). Web-search the facts.
-3. Write 12-15 lines, under 1000 characters total (one voiceover = 14 credits).
-4. vidIQ: `vidiq_daily_credits_claim`, then `vidiq_voiceover_generate` with voiceId `JBFqnCBsd6RMkjVDRZzb`, `scriptLines`, maxCredits 28.
-5. Save {"text": lines, "urls": [result.lines[i].audioUrl]} to WORK/lines.json, run `python3 fetch_vo.py WORK WORK/lines.json`.
+3. Write 12-15 lines (about 900-1100 characters) so the video runs 62-75 seconds.
+4. Voice (FREE, default): save {"text": lines} to WORK/lines.json and run `python3 tts_free.py WORK WORK/lines.json` (setup commands are at the top of tts_free.py; about 30s per line). Zach chose this free voice on 2026-12-22, so do NOT spend vidIQ credits on voiceovers.
+5. (Only if tts_free.py fails completely) fall back to vidIQ: `vidiq_daily_credits_claim`, `vidiq_voiceover_generate` voiceId `JBFqnCBsd6RMkjVDRZzb`, scriptLines, maxCredits 28, then save {"text", "urls"} and run `python3 fetch_vo.py WORK WORK/lines.json`.
 6. `cp example_render.py WORK/render.py`. Replace everything between `GAP_AFTER = [` (keep one 0.15 gap per line, 0.0 last) and the `SCENES = [...]` line with new scenes (one function per line), and the fx lines in audio() with sounds for the new story. Reuse lib drawings (draw.py: sky/hills/ground/cloud/sun; draw2.person; draw3.mp medieval people; draw10: kansas, clinic, doctor, goat, radio_tower, airplane, ballot, money, desert; draw11: mansion, glow, bottle, tycoon, horse, skull_xray, coffin, graveyard, scientist, newspaper; draw12: cottage, palace, bed, rabbit, doc_wig, king, letter, table, london). Add new drawings to a new lib/drawNN.py.
 7. Check frames: `python3 render.py sheet 0.05,5,15,30,45,60` and look at sheet.jpg. Fix overlaps (top text y 200-470, captions near y 1730).
 8. `python3 build.py WORK "Title"` -> history/videos/<slug>.mp4. git add/commit/push.
