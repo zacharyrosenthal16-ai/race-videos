@@ -7,7 +7,7 @@
 - 12 to 15 short lines, one scene per line, fast cuts, camera zoom/pan on every scene.
 - Text on screen: short headline per scene (top), auto captions (bottom, from render.py).
 - End line: a question viewers want to answer OR a tease of tomorrow's story, then "Follow for more history they didn't teach you."
-- Topics: dark/weird medical, scams, strange wars, disasters, inventions. NO sexual or childbirth angles (they get held for review). No cursing. Fact-check every claim with web search; say "reportedly" when disputed.
+- Topics: dark/weird medical, scams, strange wars, disasters, inventions. NO sexual or childbirth angles, NO alcohol/drugs as the main subject, and no death toll in the opening line or first frame (these got held or limited: rabbit hoax sat at 0 for hours, London Beer Flood got 0 views twice on 2026-12-23). Lead with the weird/funny/shocking twist instead of deaths. No cursing. Fact-check every claim with web search; say "reportedly" when disputed.
 - Put names/keywords in on-screen text and caption for TikTok search.
 
 ## Pipeline
