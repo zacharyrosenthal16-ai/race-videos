@@ -14,6 +14,11 @@
    "date": "2026-12-22",
    "title": "The Woman Who Gave Birth to Rabbits (Mary Toft)",
    "notes": "58s. Sat at 0 views first 10 min, likely review hold (childbirth topic). Avoid sexual/childbirth angles."
+  },
+  {
+   "date": "2026-12-23",
+   "title": "The London Beer Flood (Meux Horse Shoe Brewery, 1814)",
+   "notes": "65s, midday. Free Chatterbox voice, 15 lines (~1400 chars; Chatterbox reads ~21 chars/sec, so ~1100 chars would come in under 60s). Hook: beer wave crashing into slum, 'A WAVE OF BEER KILLED 8 PEOPLE'. Posted automatically via Windsor. New drawings in lib/draw13.py (vat, beer_wave, brick_wall, slum, pint, candle, pub_sign, gavel, teacup)."
   }
  ],
  "ideas": [
@@ -23,7 +28,6 @@
   "Operation Acoustic Kitty (CIA spy cat)",
   "The Great Kentucky Meat Shower 1876 (already viral 12/17, use later)",
   "Phineas Gage iron rod (viral 12/18, use later)",
-  "The London Beer Flood 1814",
   "The Tanganyika laughter epidemic 1962",
   "Tarrare, the man who ate everything",
   "The Cadaver Synod (dead pope trial)",
