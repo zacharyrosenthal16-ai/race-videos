@@ -1,6 +1,6 @@
 """Usage: python3 build.py WORKDIR "Output Name"
 WORKDIR holds render.py, vo.json, l*.wav. Renders audio + frames in 2 parallel chunks, joins,
-writes ../videos/<slug>.mp4 (relative to this file) and prints its path. Keeps the newest 4 videos."""
+writes ../videos/<slug>.mp4 (relative to this file) and prints its path. Keeps the newest 24 videos (about a week at 3 a day, used by compile.py)."""
 import sys, os, subprocess, glob, re
 wd, name = sys.argv[1], sys.argv[2]
 here = os.path.dirname(os.path.abspath(__file__))
@@ -16,5 +16,5 @@ slug = re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-").lower()
 out = os.path.join(here, "videos", slug + ".mp4")
 run("ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-i", "l.txt", "-i", "a.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out)
 vids = sorted(glob.glob(os.path.join(here, "videos", "*.mp4")), key=os.path.getmtime)
-for v in vids[:-4]: os.remove(v)
+for v in vids[:-24]: os.remove(v)
 print(out)
