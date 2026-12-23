@@ -1,13 +1,18 @@
 # Daily history video (TikTok @historytheyhid + YouTube Short)
 
 ## Format that works (from data)
-- 62 to 75 seconds (TikTok Creator Rewards only pays on videos over 1 minute).
+GOAL: 1,000 followers on @historytheyhid7 (real handle has a 7). As of 2026-12-23: 5 videos, 0 followers, 126 likes, account in good standing.
+Data so far: best videos got 590-705 views but avg watch was only ~20s of 53-58s and 5-7% finished. Retention is the main limit, so every rule below serves it.
+- 61 to 64 seconds (TikTok Creator Rewards only pays on videos over 1 minute; shorter = higher completion). About 1,250-1,300 characters with the free voice.
 - First frame: the most shocking visual already on screen + big claim text. Never open with a date.
-- Claim-first first line ("This man drank radioactive water every day... until his jaw fell off.").
-- 12 to 15 short lines, one scene per line, fast cuts, camera zoom/pan on every scene.
+- Claim-first first line, under 2 seconds spoken (about 40 characters): "The CIA turned a cat into a spy." Put the explanation in line 2.
+- Scene 1 must change visually within 1.5 seconds (a second beat, cut, or pop-in), so the opening never looks static.
+- Re-hook around 20-25 seconds (where viewers were leaving): a line like "But the strangest part wasn't the surgery..." with a big on-screen tease.
+- 13 to 15 short lines, one scene per line, fast cuts, camera zoom/pan on every scene.
 - Text on screen: short headline per scene (top), auto captions (bottom, from render.py).
-- End line: a question viewers want to answer OR a tease of tomorrow's story, then "Follow for more history they didn't teach you."
-- Topics: dark/weird medical, scams, strange wars, disasters, inventions. NO sexual or childbirth angles, NO alcohol/drugs as the main subject, and no death toll in the opening line or first frame (these got held or limited: rabbit hoax sat at 0 for hours, London Beer Flood got 0 views twice on 2026-12-23). Lead with the weird/funny/shocking twist instead of deaths. No cursing. Fact-check every claim with web search; say "reportedly" when disputed.
+- End line: a question viewers want to answer, then "Follow for more history they didn't teach you." Put a "FOLLOW" pop on screen at the re-hook too, not only at the end (0 followers from ~1,500 views means the follow ask is not landing).
+- Topics: weird medical, scams and hoaxes did best (590-705 views); prefer those. Also strange wars, spies, inventions. NO sexual or childbirth angles, NO alcohol/drugs as the main subject, and no death toll in the opening line or first frame (these got held or limited: rabbit hoax sat at 0 for hours, London Beer Flood got 0-1 views on 2026-12-23). Lead with the weird/funny/shocking twist instead of deaths. No cursing. Fact-check every claim with web search; say "reportedly" when disputed.
+- New videos often sit near 0 for the first hour on this account; judge views after a few hours, not minutes.
 - Put names/keywords in on-screen text and caption for TikTok search.
 
 ## Pipeline
