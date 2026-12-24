@@ -278,7 +278,7 @@ def island(cr, W, H, hor, t, dusk=0.6):
     cr.line_to(785 + 900 * math.cos(ang - 0.08), hor - 410 + 200 * math.sin(ang - 0.08)); cr.line_to(785 + 900 * math.cos(ang + 0.08), hor - 410 + 200 * math.sin(ang + 0.08)); cr.close_path(); cr.fill()
     cr.set_source_rgb(1, 0.95, 0.6); cr.arc(785, hor - 410, 18, 0, 2 * math.pi); cr.fill()
 
-def certificate(cr, x, y, s, rot=0.0, stamp=0.0):
+def certificate(cr, x, y, s, rot=0.0, stamp=0.0, job=1.0):
     cr.save(); cr.translate(x, y); cr.rotate(rot); cr.scale(s, s)
     rrect(cr, -300, -380, 600, 760, 10); outline_fill(cr, (245, 238, 215), 6)
     cr.set_source_rgb(0.3, 0.25, 0.2); cr.select_font_face("DejaVu Serif", 0, 1)
@@ -289,8 +289,9 @@ def certificate(cr, x, y, s, rot=0.0, stamp=0.0):
     cr.stroke()
     cr.set_source_rgb(0.3, 0.25, 0.2); cr.select_font_face("DejaVu Sans", 0, 1); cr.set_font_size(30)
     cr.move_to(-240, 200); cr.show_text("OCCUPATION:")
-    cr.set_source_rgb(0.1, 0.15, 0.5); cr.select_font_face("DejaVu Serif", 1, 1); cr.set_font_size(42)
-    cr.move_to(-240, 260); cr.show_text("Apprentice"); cr.move_to(-240, 310); cr.show_text("Salesman")
+    if job > 0:
+        cr.set_source_rgba(0.1, 0.15, 0.5, min(1.0, job)); cr.select_font_face("DejaVu Serif", 1, 1); cr.set_font_size(42)
+        cr.move_to(-240, 260); cr.show_text("Apprentice"); cr.move_to(-240, 310); cr.show_text("Salesman")
     if stamp > 0:
         cr.save(); cr.translate(150, -40); cr.rotate(-0.3); cr.scale(stamp, stamp)
         cr.set_source_rgba(0.8, 0.1, 0.1, 0.8); cr.set_line_width(8); rrect(cr, -130, -50, 260, 100, 10); cr.stroke()
