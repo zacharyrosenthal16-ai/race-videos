@@ -216,7 +216,7 @@ SCENES = [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, sP, s10, s11]
 # "punch" = quick zoom-in that settles, "push" = slow push-in, "pull" = slow pull-out,
 # "panl"/"panr" = slow sideways drift, "shake" = punch + short shake (for impacts).
 CAM_CYCLE = ["punch", "panr", "push", "panl", "pull", "punch", "push"]
-CAM_STYLE = {}
+CAM_STYLE = globals().get('CAM_STYLE', {})
 def cam(cr, i, u):
     dur = max(0.6, scene_end(i) - ST[i]); k = min(1.0, max(0.0, u / dur))
     e = 1 - (1 - k) ** 2
