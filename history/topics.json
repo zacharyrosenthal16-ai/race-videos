@@ -39,6 +39,11 @@
    "date": "2026-12-24",
    "title": "The Man Who Sold the Eiffel Tower (Victor Lustig)",
    "notes": "60.5s, midday. VOICE TEST could NOT run: vidIQ balance was 9 credits (<14), so this used the FREE Chatterbox voice (tts_free.py). 15 lines, 1260 chars = 54.9s of speech (Chatterbox ~23 chars/sec); used 0.3s gaps to clear 60s. Aim ~1400 chars next time. Hook: Eiffel Tower with SOLD! sign, con man in top hat, 'HE SOLD THE EIFFEL TOWER / FOR SCRAP'. Re-hook at 22s with +FOLLOW pill. Twists: Poisson's bribe, too embarrassed to call police, second attempt, money box, Capone's $5,000 for 'honesty', bedsheet escape as window washer, death certificate 'apprentice salesman' (reportedly). End: 'Would you have fallen for his pitch?' Sent to Zach for manual upload. New drawings in lib/draw17.py (eiffel, paris, conman, hotel, girders, sold_sign, envelope, money_box, sea, liner, jail, sheet_rope, washer, island, certificate). work/the-man-who-sold-the-eiffel-tower has render.py + lines.json for re-voicing with vidIQ."
+  },
+  {
+   "date": "2026-12-24",
+   "title": "The Great Moon Hoax (New York Sun, 1835 man-bats)",
+   "notes": "64.5s, afternoon. Free Chatterbox voice, 15 lines, 1332 chars = 59.0s of speech (~22.6 chars/sec) with 0.3s gaps. Hook: man-bat over a lunar temple, 'BAT PEOPLE / FOUND ON THE MOON' + '(SAID A NEWSPAPER)' pop at 0.9s. Re-hook at 27s with +FOLLOW pill. Beats: Herschel's 24-foot lens, blue one-horned goats, biped beavers in huts, man-bats ~4 ft, reprinted in US/Europe, pamphlet reportedly 60,000 copies in a month, cited a defunct Edinburgh journal, real author Richard Adams Locke, Herschel reportedly amused then pestered, ending: telescope left facing the Sun set the observatory on fire, Poe accused Locke of stealing his idea. Left out the disputed 'Sun confessed/never confessed' point. End: 'Would you have believed it back then?' Sent to Zach for manual upload. New drawings in lib/draw18.py (moonscape, man_bat, unigoat, beaver, hut, temple, telescope, observatory+flames, sun_paper, pamphlet, journal w/ CLOSED stamp, lens_view, street_1835, qmark)."
   }
  ],
  "ideas": [
