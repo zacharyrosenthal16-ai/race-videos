@@ -3,27 +3,32 @@
   {
    "date": "2026-12-21",
    "title": "The Goat Gland Doctor (John R. Brinkley)",
-   "notes": "58s. 216 views, avg watch 43s. Opened with a date: lost 49% in first 2s."
+   "notes": "58s. 216 views, avg watch 43s. Opened with a date: lost 49% in first 2s. As of 12/23 7pm: 218 views, 4 likes, 0 shares, 0 follows, avg watch 44.1s."
   },
   {
    "date": "2026-12-22",
    "title": "The Radioactive Health Drink (Eben Byers / Radithor)",
-   "notes": "53s. 684 views, 64 likes. Best so far: shocking first frame, claim first, no date."
+   "notes": "53s. 684 views, 64 likes. Best so far: shocking first frame, claim first, no date. As of 12/23 7pm: 713 views, 64 likes, 2 shares, 0 follows, avg watch 19.6s."
   },
   {
    "date": "2026-12-22",
    "title": "The Woman Who Gave Birth to Rabbits (Mary Toft)",
-   "notes": "58s. Sat at 0 views first 10 min, likely review hold (childbirth topic). Avoid sexual/childbirth angles."
+   "notes": "58s. Sat at 0 views first 10 min, likely review hold (childbirth topic). Avoid sexual/childbirth angles. As of 12/23 7pm: 590 views, 58 likes, 0 shares, 0 follows, avg watch 19.1s."
   },
   {
    "date": "2026-12-23",
    "title": "The London Beer Flood (Meux Horse Shoe Brewery, 1814)",
-   "notes": "65s, midday. Free Chatterbox voice, 15 lines (~1400 chars; Chatterbox reads ~21 chars/sec, so ~1100 chars would come in under 60s). Hook: beer wave crashing into slum, 'A WAVE OF BEER KILLED 8 PEOPLE'. Posted automatically via Windsor. New drawings in lib/draw13.py (vat, beer_wave, brick_wall, slum, pint, candle, pub_sign, gavel, teacup)."
+   "notes": "65s, midday. Free Chatterbox voice, 15 lines (~1400 chars; Chatterbox reads ~21 chars/sec, so ~1100 chars would come in under 60s). Hook: beer wave crashing into slum, 'A WAVE OF BEER KILLED 8 PEOPLE'. Posted automatically via Windsor. New drawings in lib/draw13.py (vat, beer_wave, brick_wall, slum, pint, candle, pub_sign, gavel, teacup). As of 12/23 7pm: 1 view, 0 likes (auto-posted via Windsor; effectively dead)."
   },
   {
    "date": "2026-12-23",
    "title": "The CIA Spy Cat (Operation Acoustic Kitty)",
-   "notes": "64s, afternoon. Free Chatterbox voice, 14 lines (~1310 chars; ~1140 chars came out at 56s, so aim for ~1300). Hook: wired cat on operating table with soundwaves, 'THE CIA TURNED A CAT INTO A SPY MIC'. Taxi story (Marchetti) vs Wallace's 'lived a long, happy life' as the ending question. Sent to Zach for manual upload. New drawings in lib/draw14.py (cat w/ implants, cia_lab, op_table, embassy, park, tree, bench, spy, taxi, mic, transmitter, soundwaves, food_bowl, fish, memo, kremlin_map)."
+   "notes": "64s, afternoon. Free Chatterbox voice, 14 lines (~1310 chars; ~1140 chars came out at 56s, so aim for ~1300). Hook: wired cat on operating table with soundwaves, 'THE CIA TURNED A CAT INTO A SPY MIC'. Taxi story (Marchetti) vs Wallace's 'lived a long, happy life' as the ending question. Sent to Zach for manual upload. New drawings in lib/draw14.py (cat w/ implants, cia_lab, op_table, embassy, park, tree, bench, spy, taxi, mic, transmitter, soundwaves, food_bowl, fish, memo, kremlin_map). As of 12/23 7pm: 0 views (Zach uploading manually; avg watch 2.0s on the stat row)."
+  },
+  {
+   "date": "2026-12-23",
+   "title": "When Christmas Was Illegal in Boston (Massachusetts ban 1659-1681)",
+   "notes": "63s, evening. Free Chatterbox voice, 15 lines (~1370 chars came out at 59.6s of speech; 1311 chars was only 57.4s, so aim ~1380 or use 0.2 gaps). Hook: Puritan snatching a Christmas pie, BANNED stamp on a wreath, 'CHRISTMAS WAS ILLEGAL IN BOSTON'. Twists: no record of anyone paying the fine (Nissenbaum), Bradford confiscating stoolball 1621, legal holiday only 1856, Boston schools open on Christmas until 1870 (reportedly). End: 'Would you have celebrated in secret?' Sent to Zach for manual upload. New drawings in lib/draw15.py (puritan, boston snow town, meetinghouse, pie, wreath, gift, coin, scroll, bible, calendar, stool/bat/ball, schoolhouse, shop, door_house, plate, banned_stamp, nosign, interior)."
   }
  ],
  "ideas": [
@@ -38,10 +43,5 @@
   "Napoleon attacked by rabbits",
   "The Defenestrations of Prague",
   "Hiroo Onoda kept fighting WW2 until 1974"
- ],
- "next": {
-  "title": "When Christmas was illegal in Boston (1659-1681)",
-  "use_on": "2026-12-23",
-  "notes": "Timely for Christmas week. Facts: Massachusetts Bay Colony law of 1659 fined anyone 'observing any such day as Christmas... by forbearing of labor, feasting, or any other way' 5 shillings (about $50 today per the state's trial courts). Puritans saw it as excess with no Biblical basis; shops and schools stayed open. Repealed 1681 under pressure from King Charles II. Do NOT use the viral 'Publick Notice ... Satanical Practices' poster: Snopes says it is not the real law. Hook idea: first frame = a Puritan officer snatching a Christmas pie/gift, text 'CHRISTMAS WAS ILLEGAL IN BOSTON'. End: 'What would you have done, celebrated in secret?'"
- }
+ ]
 }
