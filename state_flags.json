@@ -1,5 +1,5 @@
 {
- "n": 3,
+ "n": 4,
  "history": [
   {
    "date": "2026-12-21",
@@ -55,6 +55,25 @@
    "file": "flags3.mp4",
    "title": "8 countries, 1 ring\u2026 who survives? \ud83d\ude33 #shorts #physics",
    "youtube_id": "-_H1roNg1T0"
+  },
+  {
+   "date": "2026-12-24",
+   "k": 4,
+   "names": [
+    "COLOMBIA",
+    "INDIA",
+    "ITALY",
+    "DENMARK",
+    "BELGIUM",
+    "GREECE",
+    "AUSTRALIA",
+    "SPAIN"
+   ],
+   "shape": "square",
+   "winner": "SPAIN",
+   "file": "flags4.mp4",
+   "title": "8 Flags, 1 Breaking Box: Which Country Is Last? \ud83c\udf0d #shorts",
+   "youtube_id": null
   }
  ]
 }
