@@ -34,6 +34,11 @@
    "date": "2026-12-23",
    "title": "Hiroo Onoda, the soldier who fought for 29 years",
    "notes": "61s, made in chat as the VOICE TEST: vidIQ narrator (JBFqnCBsd6RMkjVDRZzb). Compare its views with the free-voice videos (Beer Flood 1 view, CIA Spy Cat 0). New drawings in lib/draw16.py (jungle, soldier, leaflet_rain, grave, year_card, adventurer, panda, yeti, bookstore, old_major, plane, coconut)."
+  },
+  {
+   "date": "2026-12-24",
+   "title": "The Man Who Sold the Eiffel Tower (Victor Lustig)",
+   "notes": "60.5s, midday. VOICE TEST could NOT run: vidIQ balance was 9 credits (<14), so this used the FREE Chatterbox voice (tts_free.py). 15 lines, 1260 chars = 54.9s of speech (Chatterbox ~23 chars/sec); used 0.3s gaps to clear 60s. Aim ~1400 chars next time. Hook: Eiffel Tower with SOLD! sign, con man in top hat, 'HE SOLD THE EIFFEL TOWER / FOR SCRAP'. Re-hook at 22s with +FOLLOW pill. Twists: Poisson's bribe, too embarrassed to call police, second attempt, money box, Capone's $5,000 for 'honesty', bedsheet escape as window washer, death certificate 'apprentice salesman' (reportedly). End: 'Would you have fallen for his pitch?' Sent to Zach for manual upload. New drawings in lib/draw17.py (eiffel, paris, conman, hotel, girders, sold_sign, envelope, money_box, sea, liner, jail, sheet_rope, washer, island, certificate). work/the-man-who-sold-the-eiffel-tower has render.py + lines.json for re-voicing with vidIQ."
   }
  ],
  "ideas": [
