@@ -49,6 +49,11 @@
    "date": "2026-12-24",
    "title": "The Man Who Survived an Iron Bar Through His Head (Phineas Gage, 1848)",
    "notes": "62.6s, evening. Free Chatterbox voice, 15 lines, ~1250 chars = 54.1s of speech (~23 chars/sec) with 0.5s gaps. Line 9 was rewritten because the long version came out rushed ('breathing' sounded like 'reading'), so keep lines under ~110 chars. Hook: Gage with the rod mid-exit through his head, blast at his feet, 'AN IRON BAR SHOT / THROUGH HIS HEAD' + '...AND HE LIVED' pop at 0.9s. Re-hook at 23.7s with +FOLLOW pill. Beats: Vermont railroad foreman, tamping iron 3 ft 7 in / 13 lb, spark + blast, in under the left cheekbone and out the top of the skull, landed ~80 ft away, rode to town sitting up in an ox cart, 'Here is business enough for you', frontal lobe wrecked but vital areas missed, lost left eye, 'no longer Gage', toured with the rod (Barnum's, reportedly), stagecoach driver in Chile ~7 years, died 12 years later, skull + rod at Harvard (Warren Anatomical Museum). End: 'Could you go back to work after that?' Sent to Zach for manual upload. New drawings in lib/draw19.py (gage w/ rod/patch/rude/sit, iron_rod, rock_cut, powder_hole, powder_keg, blast, ox, cart, brain_side, skull_rod, museum_case, museum_hall, barnum, andes, stagecoach, dist_marker)."
+  },
+  {
+   "date": "2026-12-25",
+   "title": "The Tanganyika Laughter Epidemic (Kashasha, 1962)",
+   "notes": "67.4s, midday. VOICE TEST: vidIQ narrator (JBFqnCBsd6RMkjVDRZzb), 15 lines, 988 chars = 14 credits, 64.1s of speech after fetch_vo 1.1x (~15.4 chars/sec), 0.15s gaps. Balance 19 -> 5. Hook: three laughing schoolgirls with HA HA bubbles, 'A LAUGHING DISEASE / SHUT DOWN 14 SCHOOLS' + CLOSED sign pop at 1.0s. Re-hook at 26s ('But the strangest part...' sent home) with +FOLLOW pill. Beats: 3 girls at a mission girls' boarding school by Lake Victoria, 95 of 159 pupils, attacks hours to 16 days, teachers unaffected, Nshamba village 217 people, crying/fainting/rashes/breathing trouble, no virus or poison found, 14 schools closed / ~1,000 people, mass psychogenic illness, just after independence + school pressure, faded after ~18 months. End: 'Do you think laughter can really be contagious?' Sent to Zach for manual upload. New drawings in lib/draw20.py (schoolgirl laugh/cry/faint/sweat, teacher, classroom, desk, banana_tree, mission_school, closed_sign, lake_school, hut, village, haha bubble, microscope, lake_map with spreading rings, tz_flag, books, zigzag). work/the-laughing-epidemic has render.py + lines.json."
   }
  ],
  "ideas": [
@@ -56,7 +61,6 @@
   "The war that started over a pig (Pig War 1859)",
   "The man who survived both atomic bombs (Tsutomu Yamaguchi)",
   "The Great Kentucky Meat Shower 1876 (already viral 12/17, use later)",
-  "The Tanganyika laughter epidemic 1962",
   "Tarrare, the man who ate everything",
   "The Cadaver Synod (dead pope trial)",
   "Napoleon attacked by rabbits",
