@@ -54,6 +54,11 @@
    "date": "2026-12-25",
    "title": "The Tanganyika Laughter Epidemic (Kashasha, 1962)",
    "notes": "67.4s, midday. VOICE TEST: vidIQ narrator (JBFqnCBsd6RMkjVDRZzb), 15 lines, 988 chars = 14 credits, 64.1s of speech after fetch_vo 1.1x (~15.4 chars/sec), 0.15s gaps. Balance 19 -> 5. Hook: three laughing schoolgirls with HA HA bubbles, 'A LAUGHING DISEASE / SHUT DOWN 14 SCHOOLS' + CLOSED sign pop at 1.0s. Re-hook at 26s ('But the strangest part...' sent home) with +FOLLOW pill. Beats: 3 girls at a mission girls' boarding school by Lake Victoria, 95 of 159 pupils, attacks hours to 16 days, teachers unaffected, Nshamba village 217 people, crying/fainting/rashes/breathing trouble, no virus or poison found, 14 schools closed / ~1,000 people, mass psychogenic illness, just after independence + school pressure, faded after ~18 months. End: 'Do you think laughter can really be contagious?' Sent to Zach for manual upload. New drawings in lib/draw20.py (schoolgirl laugh/cry/faint/sweat, teacher, classroom, desk, banana_tree, mission_school, closed_sign, lake_school, hut, village, haha bubble, microscope, lake_map with spreading rings, tz_flag, books, zigzag). work/the-laughing-epidemic has render.py + lines.json."
+  },
+  {
+   "date": "2026-12-25",
+   "title": "The Dead Pope on Trial (Cadaver Synod, 897)",
+   "notes": "62.3s, afternoon. Free Chatterbox voice, 15 lines, ~1220 chars = 51.4s of speech (~23.7 chars/sec), so needed 0.65s gaps + 2.0s tail to clear 62s; aim ~1350 chars next time. Hook: rotting corpse pope on a throne, Stephen VI screaming and pointing, 'A POPE PUT A / CORPSE ON TRIAL' + '(A REAL ONE)' pop, deacon and gavel at 0.9s. Re-hook at 25.8s ('But the strangest part... the sentence') with +FOLLOW pill. Beats: Formosus dead ~9 months, dug up, robes + throne, Stephen reportedly screamed at it, deacon answered for him, charge = left post as Bishop of Porto to become pope, GUILTY + acts cancelled, robes stripped + 3 blessing fingers cut off, pauper's grave then Tiber, earthquake during the trial (reportedly), Rome turned on Stephen, jailed and strangled within months, Formosus reburied in St Peter's, trials of the dead banned (John IX). End: 'If you were that terrified deacon, what would you have said?' Sent to Zach for manual upload. New drawings in lib/draw21.py (basilica, throne, mitre, pope, corpse_pope, deacon, bishop, bless_hand, tiber, splash, body_bundle, cracks, debris, cell, bars_front, st_peters, pauper_grave, mob, wood_coffin)."
   }
  ],
  "ideas": [
@@ -62,7 +67,6 @@
   "The man who survived both atomic bombs (Tsutomu Yamaguchi)",
   "The Great Kentucky Meat Shower 1876 (already viral 12/17, use later)",
   "Tarrare, the man who ate everything",
-  "The Cadaver Synod (dead pope trial)",
   "Napoleon attacked by rabbits",
   "The Defenestrations of Prague",
   "Hiroo Onoda kept fighting WW2 until 1974"
