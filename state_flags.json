@@ -1,5 +1,5 @@
 {
- "n": 5,
+ "n": 6,
  "history": [
   {
    "date": "2026-12-21",
@@ -92,6 +92,23 @@
    "winner": "UKRAINE",
    "file": "flags5.mp4",
    "title": "Pick a country before the ring breaks \ud83d\udc47 #shorts #satisfying",
+   "youtube_id": null
+  },
+  {
+   "date": "2026-12-25",
+   "k": 6,
+   "names": [
+    "CHINA",
+    "NIGERIA",
+    "TURKEY",
+    "ARGENTINA",
+    "EGYPT",
+    "PORTUGAL"
+   ],
+   "shape": "hex",
+   "winner": "NIGERIA",
+   "file": "flags6.mp4",
+   "title": "Last flag inside wins \ud83c\udf0e Which one is yours? #shorts #satisfying",
    "youtube_id": null
   }
  ]
