@@ -1,0 +1,4 @@
+# Crush physics Shorts (TikTok @why_not_977 + YouTube Zach Rosenthal channel)
+Format Zach chose (from an Instagram reel): one ball bounces in a ring while a crusher slams shut in the middle. It barely dodges the first 3 slams, then gets hit and splits; every later slam splits whatever it catches, faster and faster, until the count passes 999, everything explodes, and it rebuilds to the start so it loops. No narration.
+Run: `python3 physics/make.py [press|spikes|jaws|blades] [seed]` (theme rotates by date when omitted; seed is searched automatically). About 30-60 s on 2 cores. Writes videos/physics_<theme>_<n>.mp4 and prints `CAPTION_JSON {...}` with the TikTok caption and YouTube title/description.
+Never post these on @historytheyhid (mixing topics hurts that account). Zach uploads them himself.
