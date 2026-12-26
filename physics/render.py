@@ -1,0 +1,177 @@
+import sys, math, subprocess, functools, colorsys, os, json
+import numpy as np, cv2, cairocffi as cairo
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","history","lib"))
+from textkit import text_layer, ANTON
+W,H,FPS=1080,1920,30; CX,CY,R,HW=540.0,1010.0,440.0,105.0; REST=R+30
+THEME=os.environ.get('THEME','press')
+HOOKS={'press':'WILL IT SURVIVE THE PRESS?','spikes':'WILL IT DODGE THE SPIKES?','jaws':'CAN IT ESCAPE THE SHARK?','blades':'WILL IT DODGE THE BLADES?'}
+HOOK=os.environ.get('HOOK',HOOKS.get(THEME,'WHAT HAPPENS AT 1,000?'))
+RING=tuple(json.loads(os.environ.get('RING','[0.85,0.92,1.0]')))
+raw=np.fromfile("frames.bin",dtype=np.float32); ints=raw.view(np.int32)
+frames=[]; offs=[]; p=0
+while p<len(raw):
+    n=int(ints[p]); offs.append(float(raw[p+1])); p+=2; frames.append(raw[p:p+4*n].reshape(n,4)); p+=4*n
+NS=len(frames)
+ev=np.loadtxt("events.txt",dtype=float); flags={int(r[0]):int(r[3]) for r in ev}
+fin=np.fromfile("final.bin",dtype=np.float32)[1:].reshape(-1,6)
+EX0=NS; EX1=EX0+54; NF=EX1+30
+crush_frames=sorted(f for f,v in flags.items() if v>0)
+slam_close=[i for i in range(1,NS) if offs[i]<1 and offs[i-1]>=1]
+def colr(i):
+    h=(i*0.6180339)%1.0; return colorsys.hsv_to_rgb(h,0.72,1.0)
+COLS=[colr(i) for i in range(1300)]; COLS[0]=(0.45,0.9,1.0)
+@functools.lru_cache(None)
+def tl(txt,size,color,glow):
+    return np.asarray(text_layer(txt,size,color=color,fpath=ANTON,maxw=1000,glow=glow)).astype(np.float32)/255.0
+def blend(fr,layer,cx,cy,alpha=1.0,scale=1.0):
+    if scale!=1.0: layer=cv2.resize(layer,None,fx=scale,fy=scale)
+    h,w=layer.shape[:2]; x0=int(cx-w/2); y0=int(cy-h/2)
+    xa,ya=max(0,x0),max(0,y0); xb,yb=min(W,x0+w),min(H,y0+h)
+    L=layer[ya-y0:yb-y0,xa-x0:xb-x0]; a=L[...,3:4]*alpha
+    reg=fr[ya:yb,xa:xb].astype(np.float32)/255.0
+    fr[ya:yb,xa:xb]=np.clip((reg*(1-a)+L[...,:3][...,::-1]*a)*255,0,255).astype(np.uint8)
+yy,xx=np.mgrid[0:H,0:W]; d=np.sqrt((xx-CX)**2+(yy-CY-60)**2)/1100
+BGI=np.clip(np.stack([24-12*d,12-6*d,14-8*d],-1),0,255).astype(np.uint8)
+def plate_shape(cr,face,top=True,alpha=1.0):
+    s=-1 if top else 1; ph=78
+    y0=face+s*ph; ya,yb=min(face,y0),max(face,y0)
+    def rod(c1,c2):
+        if top: cr.rectangle(CX-26, ya-95, 52, 95)
+        else: cr.rectangle(CX-26, yb, 52, 95)
+        g=cairo.LinearGradient(CX-26,0,CX+26,0); g.add_color_stop_rgba(0,*c1,alpha); g.add_color_stop_rgba(.5,*c2,alpha); g.add_color_stop_rgba(1,*c1,alpha)
+        cr.set_source(g); cr.fill()
+    if THEME=='jaws':
+        # gum block + white teeth on the face
+        rod((.25,.05,.08),(.55,.15,.2))
+        bya,byb=(ya,face-30) if top else (face+30,yb)
+        cr.rectangle(CX-HW,bya,2*HW,byb-bya); cr.set_source_rgba(.62,.12,.18,alpha); cr.fill()
+        n=6; w=2*HW/n
+        for k in range(n):
+            x=CX-HW+k*w
+            if top: cr.move_to(x,face-30); cr.line_to(x+w,face-30); cr.line_to(x+w/2,face+2)
+            else: cr.move_to(x,face+30); cr.line_to(x+w,face+30); cr.line_to(x+w/2,face-2)
+            cr.close_path(); cr.set_source_rgba(.97,.96,.9,alpha); cr.fill_preserve(); cr.set_source_rgba(.5,.45,.4,alpha); cr.set_line_width(2); cr.stroke()
+        return
+    if THEME=='spikes':
+        rod((.3,.3,.33),(.8,.8,.85))
+        bya,byb=(ya,face-46) if top else (face+46,yb)
+        cr.rectangle(CX-HW,bya,2*HW,byb-bya); cr.set_source_rgba(.3,.31,.35,alpha); cr.fill()
+        n=5; w=2*HW/n
+        for k in range(n):
+            x=CX-HW+k*w
+            tip=face+2 if top else face-2; base=face-46 if top else face+46
+            g=cairo.LinearGradient(x,0,x+w,0); g.add_color_stop_rgba(0,.45,.47,.52,alpha); g.add_color_stop_rgba(.5,.95,.96,1,alpha); g.add_color_stop_rgba(1,.4,.42,.47,alpha)
+            cr.move_to(x+2,base); cr.line_to(x+w-2,base); cr.line_to(x+w/2,tip); cr.close_path(); cr.set_source(g); cr.fill()
+        return
+    if THEME=='blades':
+        rod((.3,.3,.33),(.8,.8,.85))
+        cr.rectangle(CX-HW,ya,2*HW,ph); g=cairo.LinearGradient(0,ya,0,yb)
+        g.add_color_stop_rgba(0,.6,.63,.7,alpha); g.add_color_stop_rgba(1,.25,.27,.32,alpha); cr.set_source(g); cr.fill()
+        n=14; w=2*HW/n
+        for k in range(n):
+            x=CX-HW+k*w; e=face
+            if top: cr.move_to(x,e-14); cr.line_to(x+w,e-14); cr.line_to(x+w,e)
+            else: cr.move_to(x,e+14); cr.line_to(x+w,e+14); cr.line_to(x+w,e)
+            cr.close_path(); cr.set_source_rgba(.92,.94,.98,alpha); cr.fill()
+        cr.set_source_rgba(.9,.15,.15,alpha); cr.rectangle(CX-HW,(ya+yb)/2-4,2*HW,8); cr.fill()
+        return
+    rod((.35,.37,.42),(.9,.92,.96))
+    cr.rectangle(CX-HW,ya,2*HW,ph)
+    g=cairo.LinearGradient(0,ya,0,yb)
+    g.add_color_stop_rgba(0,.55,.58,.64,alpha); g.add_color_stop_rgba(.5,.32,.34,.39,alpha); g.add_color_stop_rgba(1,.2,.21,.25,alpha)
+    cr.set_source(g); cr.fill()
+    sy=face-18 if top else face
+    cr.save(); cr.rectangle(CX-HW,sy,2*HW,18); cr.clip()
+    cr.set_source_rgba(1,.78,.05,alpha); cr.paint()
+    cr.set_source_rgba(.05,.05,.05,alpha)
+    for k in range(-12,12):
+        x=CX-HW+k*28; cr.move_to(x,sy+18); cr.line_to(x+14,sy+18); cr.line_to(x+32,sy); cr.line_to(x+18,sy); cr.close_path(); cr.fill()
+    cr.restore()
+    cr.set_line_width(3); cr.set_source_rgba(.1,.1,.12,alpha); cr.rectangle(CX-HW,ya,2*HW,ph); cr.stroke()
+def balls_draw(cr,arr):
+    for x,y,r,c in arr:
+        if -40<x<W+40 and -40<y<H+40:
+            col=COLS[int(c)%1300]
+            if r>14:
+                g=cairo.RadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r)
+                g.add_color_stop_rgb(0,min(1,col[0]+.5),min(1,col[1]+.5),min(1,col[2]+.5)); g.add_color_stop_rgb(1,col[0]*.75,col[1]*.75,col[2]*.75)
+                cr.set_source(g)
+            else: cr.set_source_rgb(*col)
+            cr.arc(x,y,r,0,2*math.pi); cr.fill()
+rng=np.random.default_rng(2)
+def count_color(n):
+    if n<10: return (140,230,255)
+    if n<100: return (255,205,80)
+    if n<500: return (235,120,255)
+    if n<1000: return (130,255,140)
+    return (255,140,50)
+def draw(fi):
+    surf=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); cr=cairo.Context(surf)
+    glowsurf=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); gc=cairo.Context(glowsurf); gc.set_source_rgb(0,0,0); gc.paint()
+    shake=(0,0); flash=0.0; ring_a=1; ring_s=1.0; spark=0
+    if fi<NS:
+        arr=frames[fi]; off=offs[fi]; count=len(arr)
+        for sc in slam_close:
+            if 0<=fi-sc<4: m=(4-(fi-sc))*5; shake=(rng.uniform(-m,m),rng.uniform(-m,m))
+        if flags.get(fi,0)>0: spark=1
+        for cf in crush_frames:
+            if 0<=fi-cf<6: spark=max(spark,1-(fi-cf)/6)
+        if fi>=crush_frames[-1]: shake=(rng.uniform(-6,6),rng.uniform(-6,6))
+        plates_a=1
+    elif fi<EX1:
+        t=(fi-EX0)/FPS; count=len(fin); flash=max(0,1-t*2.4); off=0; ring_a=0; plates_a=0
+        X0,Y0,VX,VY,RR,CC=fin.T; dx=X0-CX; dy=Y0-CY; dd=np.sqrt(dx*dx+dy*dy)+1; sp=520+(1-dd/R)*420
+        arr=np.stack([X0+(dx/dd*sp+VX*.35)*t, Y0+(dy/dd*sp+VY*.35)*t+420*t*t, RR, CC],1)
+        if fi<EX0+6: shake=(rng.uniform(-20,20),rng.uniform(-20,20))
+        # plates flying off
+        cr.save(); cr.translate(0,-900*t-500*t*t); cr.rotate(0); plate_shape(cr,CY,True,max(0,1-t)); cr.restore()
+        cr.save(); cr.translate(0,900*t+500*t*t); plate_shape(cr,CY,False,max(0,1-t)); cr.restore()
+        for s in range(16):
+            a0=s*2*math.pi/16; am=a0+math.pi/16; o=650*t
+            gc.set_line_width(9); gc.set_source_rgba(1,.6,.35,max(0,1-t*.9))
+            gc.arc(CX+math.cos(am)*o,CY+math.sin(am)*o+300*t*t,R,a0+.03,a0+2*math.pi/16-.03); gc.stroke()
+    else:
+        k=(fi-EX1)/(NF-1-EX1); count=1; off=REST; ring_a=k; ring_s=.7+.3*(1-(1-k)**3); plates_a=k
+        a0=frames[0][0]; arr=np.array([[a0[0],a0[1],a0[2]*min(1,k*1.4),0]]) if k>0.25 else np.zeros((0,4))
+    cr.translate(shake[0],shake[1]+60); gc.translate(shake[0],shake[1]+60)
+    if ring_a>0:
+        gc.set_line_width(7); gc.set_source_rgba(*RING,ring_a); gc.arc(CX,CY,R*ring_s,0,2*math.pi); gc.stroke()
+    balls_draw(gc,arr)
+    if fi<NS or fi>=EX1:
+        plate_shape(cr,CY-off,True,plates_a); plate_shape(cr,CY+off,False,plates_a)
+    if spark>0:
+        gc.set_source_rgba(1,1,.85,spark); gc.rectangle(CX-HW-30,CY-4,2*HW+60,8); gc.fill()
+    surf.flush(); glowsurf.flush()
+    a=np.ndarray((H,W,4),np.uint8,buffer=glowsurf.get_data())[...,:3].copy()
+    pl=np.ndarray((H,W,4),np.uint8,buffer=surf.get_data())
+    small=cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA); g=cv2.resize(cv2.GaussianBlur(small,(0,0),5),(W,H))
+    fr=cv2.addWeighted(cv2.add(BGI,a),1.0,g,1.4,0)
+    # composite plates (premultiplied ARGB) over
+    al=pl[...,3:4].astype(np.float32)/255.0
+    fr=np.clip(fr*(1-al)+pl[...,:3],0,255).astype(np.uint8)
+    if flash>0: fr=cv2.addWeighted(fr,1-flash*.7,np.full_like(fr,255),flash*.7,0)
+    txt=f"{min(count,999) if fi<NS else count:,}"
+    if fi<NS and count>999: txt="999"
+    col=count_color(count if fi>=NS or count<1000 else 999)
+    sc=1.0
+    for cf in crush_frames:
+        if 0<=fi-cf<5: sc=1+0.18*(1-(fi-cf)/5)
+    if EX0<=fi<EX1: sc=1+0.35*max(0,1-(fi-EX0)/10)
+    if fi<EX0: blend(fr,tl(HOOK,62,(255,255,255),None),CX,110,alpha=.92)
+    blend(fr,tl(txt,170,col,col),CX,235,scale=sc)
+    if EX0<=fi<EX1: blend(fr,tl("LIMIT BROKEN",58,(255,200,120),(255,120,40)),CX,360)
+    else: blend(fr,tl("MAX 999",44,(200,200,210),None),CX,350,alpha=.85)
+    return cv2.cvtColor(fr,cv2.COLOR_BGR2RGB)
+def chunk(a,b,out):
+    p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-",
+        "-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p",out+".tmp.mp4"],stdin=subprocess.PIPE)
+    for i in range(a,b): p.stdin.write(draw(i).tobytes())
+    p.stdin.close(); p.wait(); os.rename(out+".tmp.mp4",out)
+if __name__=="__main__":
+    print("NF",NF,"NS",NS, "slams",slam_close)
+    if sys.argv[1]=="still":
+        fs=list(map(int,sys.argv[2:]))
+        ims=[cv2.resize(cv2.cvtColor(draw(f),cv2.COLOR_RGB2BGR),(270,480)) for f in fs]
+        rows=[np.hstack(ims[i:i+4]) for i in range(0,len(ims),4)]
+        cv2.imwrite("sheet.jpg",np.vstack(rows))
+    else: chunk(int(sys.argv[2]),int(sys.argv[3]),sys.argv[4])
