@@ -41,16 +41,32 @@ def plate_shape(cr,face,top=True,alpha=1.0):
         g=cairo.LinearGradient(CX-26,0,CX+26,0); g.add_color_stop_rgba(0,*c1,alpha); g.add_color_stop_rgba(.5,*c2,alpha); g.add_color_stop_rgba(1,*c1,alpha)
         cr.set_source(g); cr.fill()
     if THEME=='jaws':
-        # gum block + white teeth on the face
-        rod((.25,.05,.08),(.55,.15,.2))
-        bya,byb=(ya,face-30) if top else (face+30,yb)
-        cr.rectangle(CX-HW,bya,2*HW,byb-bya); cr.set_source_rgba(.62,.12,.18,alpha); cr.fill()
-        n=6; w=2*HW/n
-        for k in range(n):
-            x=CX-HW+k*w
-            if top: cr.move_to(x,face-30); cr.line_to(x+w,face-30); cr.line_to(x+w/2,face+2)
-            else: cr.move_to(x,face+30); cr.line_to(x+w,face+30); cr.line_to(x+w/2,face-2)
-            cr.close_path(); cr.set_source_rgba(.97,.96,.9,alpha); cr.fill_preserve(); cr.set_source_rgba(.5,.45,.4,alpha); cr.set_line_width(2); cr.stroke()
+        # front-facing shark: top = head dome with eyes, bottom = chin; pink gums and big teeth meet in the middle
+        Wd=HW+30
+        if top:
+            cr.move_to(CX-22,face-108); cr.line_to(CX+30,face-112); cr.line_to(CX-4,face-190); cr.close_path(); cr.set_source_rgba(.28,.37,.47,alpha); cr.fill()
+            cr.move_to(CX-Wd,face-12); cr.curve_to(CX-Wd,face-150,CX+Wd,face-150,CX+Wd,face-12); cr.close_path()
+            g=cairo.LinearGradient(0,face-140,0,face); g.add_color_stop_rgba(0,.30,.40,.50,alpha); g.add_color_stop_rgba(1,.55,.64,.72,alpha)
+            cr.set_source(g); cr.fill()
+            for sx in (-1,1):
+                ex=CX+sx*(Wd-32); ey=face-62
+                cr.arc(ex,ey,15,0,2*math.pi); cr.set_source_rgba(.02,.02,.03,alpha); cr.fill()
+                cr.arc(ex-4,ey-4,4,0,2*math.pi); cr.set_source_rgba(1,1,1,alpha); cr.fill()
+                cr.arc(CX+sx*28,face-105,4,0,2*math.pi); cr.set_source_rgba(.1,.12,.15,alpha); cr.fill()
+            cr.rectangle(CX-Wd+18,face-30,2*(Wd-18),20); cr.set_source_rgba(.85,.35,.42,alpha); cr.fill()
+            n=6; w=2*HW/n
+            for k in range(n):
+                x=CX-HW+k*w; cr.move_to(x+1,face-14); cr.line_to(x+w-1,face-14); cr.line_to(x+w/2,face+12); cr.close_path()
+                cr.set_source_rgba(.98,.97,.92,alpha); cr.fill_preserve(); cr.set_source_rgba(.55,.5,.45,alpha); cr.set_line_width(1.5); cr.stroke()
+        else:
+            cr.move_to(CX-Wd,face+12); cr.curve_to(CX-Wd,face+115,CX+Wd,face+115,CX+Wd,face+12); cr.close_path()
+            g=cairo.LinearGradient(0,face,0,face+100); g.add_color_stop_rgba(0,.80,.84,.87,alpha); g.add_color_stop_rgba(1,.95,.96,.97,alpha)
+            cr.set_source(g); cr.fill()
+            cr.rectangle(CX-Wd+18,face+10,2*(Wd-18),20); cr.set_source_rgba(.85,.35,.42,alpha); cr.fill()
+            n=6; w=2*HW/n
+            for k in range(n):
+                x=CX-HW+k*w+w/2; cr.move_to(x-w/2+1,face+14); cr.line_to(x+w/2-1,face+14); cr.line_to(x,face-12); cr.close_path()
+                cr.set_source_rgba(.98,.97,.92,alpha); cr.fill_preserve(); cr.set_source_rgba(.55,.5,.45,alpha); cr.set_line_width(1.5); cr.stroke()
         return
     if THEME=='spikes':
         rod((.3,.3,.33),(.8,.8,.85))
