@@ -74,10 +74,20 @@
   }
  ],
  "ideas": [
-  "The Great Stink of London 1858",
-  "The war that started over a pig (Pig War 1859)",
-  "The man who survived both atomic bombs (Tsutomu Yamaguchi)",
-  "The Great Kentucky Meat Shower 1876 (already viral 12/17, use later)",
+  "Radium Girls: factory women told to lick glowing paint brushes (WORST DOCTORS / body shock; proven topic, rival hit 135K)",
+  "The Great Kentucky Meat Shower 1876 (rival hit 767K on 12/17; use our own angle and art)",
+  "Walter Freeman's ice-pick lobotomies and his 'lobotomobile' road trips (WORST DOCTORS #2/#3; keep it non-gory)",
+  "Mummy medicine: Europeans ate ground-up Egyptian mummies as a cure (WORST DOCTORS)",
+  "Mercury 'blue pills' and Lincoln's mood: doctors fed people liquid metal (WORST DOCTORS)",
+  "Tsutomu Yamaguchi, the man who survived both atomic bombs (body shock, survival)",
+  "The Dancing Plague of 1518: Strasbourg people danced for weeks (body shock, mystery)",
+  "Mary Ann Bevan, billed the 'ugliest woman in the world' to feed her 4 kids (rival hit 1M on 12/22; sad-twist ending)",
+  "Gregor MacGregor sold land in a country that did not exist (Poyais) (HISTORY'S BIGGEST SCAMS #1)",
+  "The Cottingley Fairies photos that fooled Arthur Conan Doyle (SCAMS/hoax)",
+  "The Great Emu War 1932: Australia's army lost to birds (WARS THAT MAKE NO SENSE #1)",
+  "The Pig War 1859: US and Britain almost went to war over a pig (WARS THAT MAKE NO SENSE)",
+  "The Anglo-Zanzibar War, 38 minutes long (WARS THAT MAKE NO SENSE)",
+  "The Great Stink of London 1858 (body shock: a city choking on smell)",
   "Napoleon attacked by rabbits",
   "The Defenestrations of Prague"
  ],
@@ -85,5 +95,10 @@
   "WORST DOCTORS IN HISTORY": 1,
   "HISTORY'S BIGGEST SCAMS": 0,
   "WARS THAT MAKE NO SENSE": 0
+ },
+ "next": {
+  "use_on": "2026-12-31",
+  "title": "The year that lasted 445 days (46 BC, Julius Caesar's 'Year of Confusion', why New Year's is January 1)",
+  "notes": "New Year's Eve tie-in. Hook idea: 'One year lasted 445 days. Rome made it on purpose.' First frame: a calendar with 445 pages exploding. Check facts: Caesar's reform, two extra months added in 46 BC, Julian calendar started Jan 1, 45 BC; mention Pope Gregory dropped 10 days in 1582 as the twist. Series: none, or start 'HISTORY'S WEIRDEST RULES'."
  }
 }
