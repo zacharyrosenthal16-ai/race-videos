@@ -3,12 +3,12 @@ Themes rotate by date if not given. Output: videos/physics_<theme>_<n>.mp4 and a
 import os, sys, subprocess, json, datetime, random, re, shutil, colorsys
 HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(HERE)
 THEMES=["press","spikes","jaws","blades"]
-MODES=["classic","hunter","spin","cross"]  # how the crusher moves; classic only by request now
+MODES=["classic","hunter","spin","cross","wreck"]  # how the crusher moves; classic only by request now
 day=datetime.date.today().toordinal()
 theme=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] not in ("","auto") else THEMES[day%len(THEMES)]
-mode=sys.argv[3] if len(sys.argv)>3 else os.environ.get("MODE") or MODES[1+day%3]
+mode=sys.argv[3] if len(sys.argv)>3 else os.environ.get("MODE") or MODES[1+day%4]
 work=os.path.join("/tmp","physics_"+theme+"_"+mode); shutil.rmtree(work,ignore_errors=True); os.makedirs(work)
-subprocess.run(["gcc","-O3","-march=native","-ffast-math",os.path.join(HERE,"sim.c"),"-o",os.path.join(work,"sim"),"-lm"],check=True)
+subprocess.run(["gcc","-O3","-march=native","-ffast-math",os.path.join(HERE,"sim_wreck.c" if mode=="wreck" else "sim.c"),"-o",os.path.join(work,"sim"),"-lm"],check=True)
 def good(out):
     sl=[(int(m.group(1)),float(m.group(2)),int(m.group(3))) for m in re.finditer(r"slam (\d+) t=([\d.]+) n=(\d+)",out)]
     if len(sl)<8: return False
@@ -34,7 +34,8 @@ subprocess.run(["ffmpeg","-y","-loglevel","error","-f","concat","-i","list.txt",
 titles={"press":"Will it survive the press? 😳","spikes":"Will it dodge the spikes? 😳","jaws":"Can it escape the shark? 🦈","blades":"Will it dodge the blades? 😳"}
 noun={"press":("press","is"),"spikes":("spikes","are"),"jaws":("shark","is"),"blades":("blades","are")}[theme]
 mtitles={"hunter":f"The {noun[0]} {noun[1]} hunting it 😳","spin":f"Can it dodge the spinning {noun[0]}? 😳",
- "cross":"2 sharks. 1 ball. 🦈" if theme=="jaws" else f"{noun[0].capitalize()} from 4 sides 😳"}
+ "cross":"2 sharks. 1 ball. 🦈" if theme=="jaws" else f"{noun[0].capitalize()} from 4 sides 😳",
+ "wreck":"Can it dodge the wrecking ball? 😳"}
 if mode in mtitles: titles[theme]=mtitles[mode]
 cap={"file":out,"theme":theme,"mode":mode,"seed":sd,
  "tiktok":f"{titles[theme]} Wait for 1,000… #satisfying #physics #simulation #oddlysatisfying #fyp",

@@ -8,9 +8,10 @@ HOOKS={'press':'WILL IT SURVIVE THE PRESS?','spikes':'WILL IT DODGE THE SPIKES?'
 MODE=os.environ.get('MODE','classic')
 NOUN={'press':('PRESS','IS'),'spikes':('SPIKES','ARE'),'jaws':('SHARK','IS'),'blades':('BLADES','ARE')}[THEME]
 MODE_HOOKS={'hunter':f'THE {NOUN[0]} {NOUN[1]} HUNTING IT','spin':f'DODGE THE SPINNING {NOUN[0]}?',
- 'cross':('2 SHARKS. 1 BALL.' if THEME=='jaws' else f'{NOUN[0]} FROM 4 SIDES?!')}
+ 'cross':('2 SHARKS. 1 BALL.' if THEME=='jaws' else f'{NOUN[0]} FROM 4 SIDES?!'),
+ 'wreck':'CAN IT DODGE THE WRECKING BALL?'}
 HOOK=os.environ.get('HOOK',MODE_HOOKS.get(MODE,HOOKS.get(THEME,'WHAT HAPPENS AT 1,000?')))
-SC=1.0 if MODE=='classic' else 0.8
+SC=1.0 if MODE in ('classic','wreck') else 0.8
 RING=tuple(json.loads(os.environ.get('RING','[0.85,0.92,1.0]')))
 raw=np.fromfile("frames.bin",dtype=np.float32); ints=raw.view(np.int32)
 frames=[]; offs=[]; angs=[]; offs2=[]; p=0
@@ -126,6 +127,34 @@ def laser(gc,th,off,fi):
     gc.save(); gc.set_dash([18,12],fi*3.0); gc.set_line_width(3); gc.set_source_rgba(1,.15,.12,a)
     gc.move_to(CX-ax*ext,CY-ay*ext); gc.line_to(CX+ax*ext,CY+ay*ext); gc.stroke(); gc.restore()
     gc.set_source_rgba(1,.2,.15,a+0.2); gc.arc(CX,CY,7,0,2*math.pi); gc.fill()
+WPY=CY-R; WLEN=600.0; WRB=80.0
+SPIKY=THEME in ('spikes','blades')
+def wball(cr,ph,alpha,drop=(0.0,0.0),trail=()):
+    bx=CX+WLEN*math.sin(ph)+drop[0]; by=WPY+WLEN*math.cos(ph)+drop[1]
+    # chain: oval links from the pivot to the ball
+    if drop==(0.0,0.0):
+        n=22
+        for k in range(n):
+            u=(k+.5)/n; x=CX+(bx-CX)*u; y=WPY+(by-WRB*math.cos(ph)-WPY)*u
+            cr.save(); cr.translate(x,y); cr.rotate(-ph+(math.pi/2 if k%2 else 0)); cr.scale(1,0.55)
+            cr.arc(0,0,11,0,2*math.pi); cr.restore(); cr.set_line_width(5); cr.set_source_rgba(.62,.64,.7,alpha); cr.stroke()
+    for j,(tp,ta) in enumerate(trail):
+        tx=CX+WLEN*math.sin(tp); ty=WPY+WLEN*math.cos(tp)
+        cr.arc(tx,ty,WRB,0,2*math.pi); cr.set_source_rgba(.75,.8,.9,ta*alpha); cr.fill()
+    if SPIKY:
+        for k in range(12):
+            a=k*math.pi/6+ph
+            cr.move_to(bx+math.cos(a-.18)*WRB*.92,by+math.sin(a-.18)*WRB*.92); cr.line_to(bx+math.cos(a)*(WRB+30),by+math.sin(a)*(WRB+30))
+            cr.line_to(bx+math.cos(a+.18)*WRB*.92,by+math.sin(a+.18)*WRB*.92); cr.close_path(); cr.set_source_rgba(.85,.86,.9,alpha); cr.fill()
+    g=cairo.RadialGradient(bx-WRB*.4,by-WRB*.4,WRB*.08,bx,by,WRB)
+    g.add_color_stop_rgba(0,.78,.8,.86,alpha); g.add_color_stop_rgba(.45,.32,.34,.4,alpha); g.add_color_stop_rgba(1,.08,.08,.1,alpha)
+    cr.arc(bx,by,WRB,0,2*math.pi); cr.set_source(g); cr.fill()
+    cr.arc(bx,by,WRB,0,2*math.pi); cr.set_line_width(3); cr.set_source_rgba(0,0,0,alpha*.6); cr.stroke()
+    # mount on the ring
+    if drop==(0.0,0.0):
+        cr.rectangle(CX-46,WPY-34,92,30); cr.set_source_rgba(.25,.26,.3,alpha); cr.fill()
+        cr.arc(CX,WPY,15,0,2*math.pi); cr.set_source_rgba(.75,.77,.82,alpha); cr.fill()
+    return bx,by
 def balls_draw(cr,arr):
     for x,y,r,c in arr:
         if -40<x<W+40 and -40<y<H+40:
@@ -162,7 +191,9 @@ def draw(fi):
         arr=np.stack([X0+(dx/dd*sp+VX*.35)*t, Y0+(dy/dd*sp+VY*.35)*t+420*t*t, RR, CC],1)
         if fi<EX0+6: shake=(rng.uniform(-20,20),rng.uniform(-20,20))
         # plates flying off
-        for th,_ in crushers(fi): crusher(cr,th,0.0,max(0,1-t),fly=900*t+500*t*t)
+        if MODE=='wreck': wball(cr,angs[NS-1],max(0,1-t*1.2),drop=(260*t*math.copysign(1,angs[NS-1]),700*t+900*t*t))
+        else:
+            for th,_ in crushers(fi): crusher(cr,th,0.0,max(0,1-t),fly=900*t+500*t*t)
         for s in range(16):
             a0=s*2*math.pi/16; am=a0+math.pi/16; o=650*t
             gc.set_line_width(9); gc.set_source_rgba(1,.6,.35,max(0,1-t*.9))
@@ -180,9 +211,17 @@ def draw(fi):
         cl=crushers(fi) if fi<NS else [(0.0 if MODE!='spin' else angs[NS-1] % math.pi,REST)]+([(math.pi/2,REST)] if MODE=='cross' else [])
         if fi>=EX1 and MODE=='hunter': cl=[(angs[0],REST)]
         if fi>=EX1 and MODE=='spin': cl=[(angs[0],REST)]
-        if MODE=='hunter' and fi<NS: laser(gc,cl[0][0],cl[0][1],fi)
-        for th,o in cl: crusher(cr,th,o,plates_a)
-    if spark>0:
+        if MODE=='wreck':
+            ph=angs[fi] if fi<NS else angs[0]
+            tr=[(angs[fi-j],0.18*(1-j/5)) for j in range(1,5) if fi<NS and fi-j>=0 and abs(angs[fi-j]-angs[fi-j+1])>0.02]
+            wx,wy=wball(cr,ph,plates_a,trail=tr[::-1])
+        else:
+            if MODE=='hunter' and fi<NS: laser(gc,cl[0][0],cl[0][1],fi)
+            for th,o in cl: crusher(cr,th,o,plates_a)
+    if spark>0 and MODE=='wreck':
+        ph=angs[min(fi,NS-1)]; bx=CX+WLEN*math.sin(ph); by=WPY+WLEN*math.cos(ph)
+        gc.set_line_width(10*spark); gc.set_source_rgba(1,.95,.8,spark); gc.arc(bx,by,WRB+14+30*(1-spark),0,2*math.pi); gc.stroke()
+    elif spark>0:
         th=min(crushers(min(fi,NS-1)),key=lambda c:c[1])[0]
         gc.save(); gc.translate(CX,CY); gc.rotate(th); gc.set_source_rgba(1,1,.85,spark); gc.rectangle(-HW-30,-4,2*HW+60,8); gc.fill(); gc.restore()
     surf.flush(); glowsurf.flush()
