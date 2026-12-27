@@ -5,18 +5,24 @@ from textkit import text_layer, ANTON
 W,H,FPS=1080,1920,30; CX,CY,R,HW=540.0,1010.0,440.0,105.0; REST=R+30
 THEME=os.environ.get('THEME','press')
 HOOKS={'press':'WILL IT SURVIVE THE PRESS?','spikes':'WILL IT DODGE THE SPIKES?','jaws':'CAN IT ESCAPE THE SHARK?','blades':'WILL IT DODGE THE BLADES?'}
-HOOK=os.environ.get('HOOK',HOOKS.get(THEME,'WHAT HAPPENS AT 1,000?'))
+MODE=os.environ.get('MODE','classic')
+NOUN={'press':('PRESS','IS'),'spikes':('SPIKES','ARE'),'jaws':('SHARK','IS'),'blades':('BLADES','ARE')}[THEME]
+MODE_HOOKS={'hunter':f'THE {NOUN[0]} {NOUN[1]} HUNTING IT','spin':f'DODGE THE SPINNING {NOUN[0]}?',
+ 'cross':('2 SHARKS. 1 BALL.' if THEME=='jaws' else f'{NOUN[0]} FROM 4 SIDES?!')}
+HOOK=os.environ.get('HOOK',MODE_HOOKS.get(MODE,HOOKS.get(THEME,'WHAT HAPPENS AT 1,000?')))
+SC=1.0 if MODE=='classic' else 0.8
 RING=tuple(json.loads(os.environ.get('RING','[0.85,0.92,1.0]')))
 raw=np.fromfile("frames.bin",dtype=np.float32); ints=raw.view(np.int32)
-frames=[]; offs=[]; p=0
+frames=[]; offs=[]; angs=[]; offs2=[]; p=0
 while p<len(raw):
-    n=int(ints[p]); offs.append(float(raw[p+1])); p+=2; frames.append(raw[p:p+4*n].reshape(n,4)); p+=4*n
+    n=int(ints[p]); offs.append(float(raw[p+1])); angs.append(float(raw[p+2])); offs2.append(float(raw[p+3])); p+=4; frames.append(raw[p:p+4*n].reshape(n,4)); p+=4*n
+CLOSE=[min(a,b) for a,b in zip(offs,offs2)]
 NS=len(frames)
 ev=np.loadtxt("events.txt",dtype=float); flags={int(r[0]):int(r[3]) for r in ev}
 fin=np.fromfile("final.bin",dtype=np.float32)[1:].reshape(-1,6)
 EX0=NS; EX1=EX0+54; NF=EX1+30
 crush_frames=sorted(f for f,v in flags.items() if v>0)
-slam_close=[i for i in range(1,NS) if offs[i]<1 and offs[i-1]>=1]
+slam_close=[i for i in range(1,NS) if CLOSE[i]<1 and CLOSE[i-1]>=1]
 def colr(i):
     h=(i*0.6180339)%1.0; return colorsys.hsv_to_rgb(h,0.72,1.0)
 COLS=[colr(i) for i in range(1300)]; COLS[0]=(0.45,0.9,1.0)
@@ -104,6 +110,22 @@ def plate_shape(cr,face,top=True,alpha=1.0):
         x=CX-HW+k*28; cr.move_to(x,sy+18); cr.line_to(x+14,sy+18); cr.line_to(x+32,sy); cr.line_to(x+18,sy); cr.close_path(); cr.fill()
     cr.restore()
     cr.set_line_width(3); cr.set_source_rgba(.1,.1,.12,alpha); cr.rectangle(CX-HW,ya,2*HW,ph); cr.stroke()
+def crusher(cr,th,off,alpha,fly=0.0):
+    cr.save(); cr.translate(CX,CY); cr.rotate(th); cr.translate(-CX,-CY)
+    cr.save(); cr.translate(0,-fly); plate_shape(cr,CY-off,True,alpha); cr.restore()
+    cr.save(); cr.translate(0,fly); plate_shape(cr,CY+off,False,alpha); cr.restore()
+    cr.restore()
+def crushers(fi):
+    if fi<NS: return [(angs[fi],offs[fi])]+([(math.pi/2,offs2[fi])] if MODE=='cross' else [])
+    return [(angs[NS-1],0.0)]+([(math.pi/2,0.0)] if MODE=='cross' else [])
+def laser(gc,th,off,fi):
+    # hunter: red aiming line along the crusher's axis
+    if off<60: return
+    a=0.25+0.2*math.sin(fi*0.9); ext=min(off,R)-8
+    c,s_=math.cos(th),math.sin(th); ax,ay=-s_,c
+    gc.save(); gc.set_dash([18,12],fi*3.0); gc.set_line_width(3); gc.set_source_rgba(1,.15,.12,a)
+    gc.move_to(CX-ax*ext,CY-ay*ext); gc.line_to(CX+ax*ext,CY+ay*ext); gc.stroke(); gc.restore()
+    gc.set_source_rgba(1,.2,.15,a+0.2); gc.arc(CX,CY,7,0,2*math.pi); gc.fill()
 def balls_draw(cr,arr):
     for x,y,r,c in arr:
         if -40<x<W+40 and -40<y<H+40:
@@ -140,8 +162,7 @@ def draw(fi):
         arr=np.stack([X0+(dx/dd*sp+VX*.35)*t, Y0+(dy/dd*sp+VY*.35)*t+420*t*t, RR, CC],1)
         if fi<EX0+6: shake=(rng.uniform(-20,20),rng.uniform(-20,20))
         # plates flying off
-        cr.save(); cr.translate(0,-900*t-500*t*t); cr.rotate(0); plate_shape(cr,CY,True,max(0,1-t)); cr.restore()
-        cr.save(); cr.translate(0,900*t+500*t*t); plate_shape(cr,CY,False,max(0,1-t)); cr.restore()
+        for th,_ in crushers(fi): crusher(cr,th,0.0,max(0,1-t),fly=900*t+500*t*t)
         for s in range(16):
             a0=s*2*math.pi/16; am=a0+math.pi/16; o=650*t
             gc.set_line_width(9); gc.set_source_rgba(1,.6,.35,max(0,1-t*.9))
@@ -150,13 +171,20 @@ def draw(fi):
         k=(fi-EX1)/(NF-1-EX1); count=1; off=REST; ring_a=k; ring_s=.7+.3*(1-(1-k)**3); plates_a=k
         a0=frames[0][0]; arr=np.array([[a0[0],a0[1],a0[2]*min(1,k*1.4),0]]) if k>0.25 else np.zeros((0,4))
     cr.translate(shake[0],shake[1]+60); gc.translate(shake[0],shake[1]+60)
+    if SC!=1.0:  # rotated crushers reach sideways past the screen edge: shrink the play area about the ring centre
+        for c in (cr,gc): c.translate(CX,CY); c.scale(SC,SC); c.translate(-CX,-CY)
     if ring_a>0:
         gc.set_line_width(7); gc.set_source_rgba(*RING,ring_a); gc.arc(CX,CY,R*ring_s,0,2*math.pi); gc.stroke()
     balls_draw(gc,arr)
     if fi<NS or fi>=EX1:
-        plate_shape(cr,CY-off,True,plates_a); plate_shape(cr,CY+off,False,plates_a)
+        cl=crushers(fi) if fi<NS else [(0.0 if MODE!='spin' else angs[NS-1] % math.pi,REST)]+([(math.pi/2,REST)] if MODE=='cross' else [])
+        if fi>=EX1 and MODE=='hunter': cl=[(angs[0],REST)]
+        if fi>=EX1 and MODE=='spin': cl=[(angs[0],REST)]
+        if MODE=='hunter' and fi<NS: laser(gc,cl[0][0],cl[0][1],fi)
+        for th,o in cl: crusher(cr,th,o,plates_a)
     if spark>0:
-        gc.set_source_rgba(1,1,.85,spark); gc.rectangle(CX-HW-30,CY-4,2*HW+60,8); gc.fill()
+        th=min(crushers(min(fi,NS-1)),key=lambda c:c[1])[0]
+        gc.save(); gc.translate(CX,CY); gc.rotate(th); gc.set_source_rgba(1,1,.85,spark); gc.rectangle(-HW-30,-4,2*HW+60,8); gc.fill(); gc.restore()
     surf.flush(); glowsurf.flush()
     a=np.ndarray((H,W,4),np.uint8,buffer=glowsurf.get_data())[...,:3].copy()
     pl=np.ndarray((H,W,4),np.uint8,buffer=surf.get_data())
