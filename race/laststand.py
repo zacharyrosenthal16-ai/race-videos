@@ -46,6 +46,8 @@ def simulate(cfg, record=True):
                 if dd < 2.2 * BR: pos[j] += d / (dd + 1e-6) * 3; pos[i] -= d / (dd + 1e-6) * 3
     vel = np.array([[math.cos(a) * 900, math.sin(a) * 900] for a in [rng.uniform(0, 6.283) for _ in range(n)]])
     alive = np.ones(n, bool); out_t = np.full(n, -1.0)
+    teams = cfg.get("teams") or list(range(n))
+    def nteams(): return len(set(teams[k] for k in np.where(alive)[0]))
     cool = np.zeros((n, len(S)))
     g = cfg["g"]; vmin = cfg["vmin"]; rout = cfg["R"] + 2 * BR
     frames = []; events = []
@@ -95,14 +97,14 @@ def simulate(cfg, record=True):
                         HP[s] = max(0, HP[s] - dmg)
                         events.append(("hit", t, i, int(s), float(C[s][0]), float(C[s][1]), int(HP[s])))
                         if HP[s] == 0: events.append(("break", t, i, int(s)))
-                if alive.sum() > 1 and math.hypot(P[0] - CX, P[1] - CY) > rout:
+                if nteams() > 1 and math.hypot(P[0] - CX, P[1] - CY) > rout:
                     alive[i] = False; out_t[i] = t; events.append(("out", t, i))
                     HP[:] = hp0; events.append(("heal", t))
-            if alive.sum() <= 1 and end is None:
+            if nteams() <= 1 and end is None:
                 end = t
         if record: frames.append((pos.copy(), alive.copy(), HP.copy(), cfg["spin"] * t))
         if end is not None and t > end + 3.2: break
-    winner = int(np.where(alive)[0][0]) if alive.sum() == 1 else None
+    winner = int(np.where(alive)[0][0]) if nteams() == 1 else None
     return dict(frames=frames, events=events, end=end, winner=winner, out_t=out_t.tolist(), segs=S, hp0=hp0)
 
 def quick(cfg):
@@ -119,6 +121,7 @@ def render(cfg):
     from textlib import text_layer, put, ANTON, ARCHIVO
     sim = simulate(cfg)
     names = cfg["names"]; n = len(names)
+    labels = [nm.split('#')[0] for nm in names]; teams = cfg.get("teams") or list(range(n))
     FL = [flag_surface(nm, 128) for nm in names]
     FS = [flag_surface(nm, 80) for nm in names]
     end = sim["end"]; win = sim["winner"]
@@ -194,7 +197,7 @@ def render(cfg):
             cr.save(); cr.translate(x - r, y - r); cr.scale(2 * r / 128, 2 * r / 128); cr.set_source_surface(FL[i]); cr.paint(); cr.restore()
             cr.set_source_rgb(1, 1, 1); cr.set_line_width(4 + 4 * wz * (i == win)); cr.arc(x, y, r, 0, 2 * math.pi); cr.stroke()
         # bottom roster
-        cols = min(n, 5); rows = (n + cols - 1) // cols
+        cols = (n // 2) if cfg.get("teams") else min(n, 5); rows = (n + cols - 1) // cols
         for i in range(n):
             rx = 540 + (i % cols - (cols - 1) / 2) * 170; ry = 1590 + (i // cols) * 130
             out = i in outs and t >= outs[i]
@@ -209,17 +212,22 @@ def render(cfg):
         n_alive = int(alive.sum())
         put(img, tl(cfg["headline"], 92, (255, 255, 255), stroke=9), 540, 150)
         if t < 3.0:
-            put(img, tl("PICK ONE NOW", 70, tuple(acc), stroke=7), 540, 265, 1 + 0.05 * math.sin(t * 8))
+            put(img, tl(cfg.get("pick", "PICK ONE NOW"), 70, tuple(acc), stroke=7), 540, 265, 1 + 0.05 * math.sin(t * 8))
         elif end is None or t < end:
-            txt = "FINAL TWO" if n_alive == 2 else f"{n_alive} LEFT"
-            put(img, tl(txt, 70, tuple(acc) if n_alive == 2 else (255, 255, 255), stroke=7), 540, 265, 1 + (0.06 * math.sin(t * 10) if n_alive == 2 else 0))
+            if cfg.get("teams"):
+                tn = cfg["team_names"]; ca = sum(1 for k in range(n) if alive[k] and teams[k] == 0); cb = sum(1 for k in range(n) if alive[k] and teams[k] == 1)
+                close = ca == 1 and cb == 1
+                put(img, tl(f"{tn[0]} {ca} - {cb} {tn[1]}", 70, tuple(acc) if close else (255, 255, 255), stroke=7), 540, 265, 1 + (0.06 * math.sin(t * 10) if close else 0))
+            else:
+                txt = "FINAL TWO" if n_alive == 2 else f"{n_alive} LEFT"
+                put(img, tl(txt, 70, tuple(acc) if n_alive == 2 else (255, 255, 255), stroke=7), 540, 265, 1 + (0.06 * math.sin(t * 10) if n_alive == 2 else 0))
         for i, ot in outs.items():
             if i != win and 0 <= t - ot < 1.1 and (end is None or t < end + 0.25):
-                put(img, tl(f"{names[i]} IS OUT", 78, (255, 90, 80), stroke=8), 540, 1460, 1.25 - 0.25 * min(1, (t - ot) / 0.12))
+                put(img, tl((f"-1 {labels[i]}" if cfg.get("teams") else f"{names[i]} IS OUT"), 78, (255, 90, 80), stroke=8), 540, 1460, 1.25 - 0.25 * min(1, (t - ot) / 0.12))
         if end is not None and t > end + 0.3:
             k = min(1, (t - end - 0.3) / 0.2)
-            put(img, tl(f"{names[win]} WINS!", 120, tuple(acc), stroke=11), 540, 1430, 1.4 - 0.4 * k)
-            if t > end + 1.0: put(img, tl("COMMENT YOUR COUNTRY", 70, (255, 255, 255), stroke=7), 540, 1870 - 60, alpha=min(1, (t - end - 1.0) / 0.3))
+            put(img, tl((f"{labels[win]} WIN!" if cfg.get("teams") else f"{names[win]} WINS!"), 120, tuple(acc), stroke=11), 540, 1430, 1.4 - 0.4 * k)
+            if t > end + 1.0: put(img, tl(cfg.get("cta", "COMMENT YOUR COUNTRY"), 70, (255, 255, 255), stroke=7), 540, 1870 - 60, alpha=min(1, (t - end - 1.0) / 0.3))
         ff.stdin.write(np.asarray(img.convert("RGB")).tobytes())
     ff.stdin.close(); ff.wait()
     DUR = NF / FPS
@@ -258,7 +266,7 @@ def render(cfg):
     w = wave.open(tmp + "a.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes()); w.close()
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp + "v.mp4", "-i", tmp + "a.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                     "-shortest", "-movflags", "+faststart", cfg["out"]], check=True)
-    return dict(winner=names[win], end=end, dur=DUR)
+    return dict(winner=labels[win], end=end, dur=DUR)
 
 if __name__ == "__main__":
     cfg = json.load(open(sys.argv[1]))

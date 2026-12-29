@@ -96,10 +96,34 @@ FLAGS = {
     "FINLAND": lambda cr: _nordic(cr, WHITE, (0, 47, 108)),
 }
 
+TEAMS = {  # NFL team colors only (no logos): name -> (primary, secondary, abbreviation)
+    "CHIEFS": ((227, 24, 55), (255, 184, 28), "KC"), "CHARGERS": ((0, 128, 198), (255, 194, 14), "LAC"),
+    "LIONS": ((0, 118, 182), (176, 183, 188), "DET"), "BEARS": ((11, 22, 42), (200, 56, 3), "CHI"),
+    "EAGLES": ((0, 76, 84), (165, 172, 175), "PHI"), "49ERS": ((170, 0, 0), (173, 153, 93), "SF"),
+    "COWBOYS": ((0, 34, 68), (134, 147, 151), "DAL"), "GIANTS": ((1, 35, 82), (163, 13, 45), "NYG"),
+    "BILLS": ((0, 51, 141), (198, 12, 48), "BUF"), "DOLPHINS": ((0, 142, 151), (252, 76, 2), "MIA"),
+    "RAVENS": ((26, 25, 95), (158, 124, 12), "BAL"), "BENGALS": ((251, 79, 20), (0, 0, 0), "CIN"),
+    "PACKERS": ((24, 48, 40), (255, 184, 28), "GB"), "TEXANS": ((3, 32, 47), (167, 25, 48), "HOU"),
+    "BRONCOS": ((251, 79, 20), (0, 34, 68), "DEN"), "PATRIOTS": ((0, 34, 68), (198, 12, 48), "NE"),
+    "STEELERS": ((16, 24, 32), (255, 182, 18), "PIT"), "VIKINGS": ((79, 38, 131), (255, 198, 47), "MIN"),
+    "RAMS": ((0, 53, 148), (255, 163, 0), "LAR"), "SEAHAWKS": ((0, 34, 68), (105, 190, 40), "SEA"),
+}
+def team_flag(name):
+    p, s2, ab = TEAMS[name]
+    def draw(cr):
+        _rect(cr, p, 0, 0, 300, 200)
+        _rgb(cr, s2); cr.move_to(0, 150); cr.line_to(300, 120); cr.line_to(300, 165); cr.line_to(0, 195); cr.close_path(); cr.fill()
+        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        fs = 92 if len(ab) <= 2 else 70; cr.set_font_size(fs)
+        e = cr.text_extents(ab); x = 150 - e[2] / 2 - e[0]; y = 100 - e[3] / 2 - e[1] - 8
+        cr.move_to(x, y); cr.text_path(ab); cr.set_source_rgb(0, 0, 0); cr.set_line_width(8); cr.stroke_preserve(); cr.set_source_rgb(1, 1, 1); cr.fill()
+    return draw
+
 def flag_surface(name, size=128):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, size, size); cr = cairo.Context(s)
     cr.arc(size / 2, size / 2, size / 2, 0, 2 * math.pi); cr.clip()
     sc = size / 200.0
     cr.translate(size / 2 - 150 * sc, 0); cr.scale(sc, sc)
-    FLAGS[name](cr)
+    base = name.split('#')[0]
+    (team_flag(base) if base in TEAMS else FLAGS[base])(cr)
     s.flush(); return s
