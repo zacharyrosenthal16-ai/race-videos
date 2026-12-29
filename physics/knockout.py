@@ -143,7 +143,7 @@ def tcol(name):
 TC = [tcol(A), tcol(B)]
 yy, xx = np.mgrid[0:H, 0:W]; dd = np.sqrt((xx - CX) ** 2 + (yy - CY) ** 2) / 1100
 pa = np.array(TEAMS[A][0]) / 255; pb = np.array(TEAMS[B][0]) / 255
-BG = np.clip(np.stack([(np.where(xx < CX, pa[c], pb[c]) * 40 + 10) * (1 - dd * 0.7) for c in range(3)], -1), 0, 255).astype(np.uint8)
+BG = np.clip(np.stack([(np.where(xx < CX, pa[c], pb[c]) * 40 + 10) * (1 - dd * 0.7) for c in (2, 1, 0)], -1), 0, 255).astype(np.uint8)
 def ball(cr, x, y, r, tm, a=1.0):
     p, q, ab = TC[tm]
     cr.arc(x, y, r, 0, 2 * math.pi); cr.set_source_rgba(*p, a); cr.fill()
