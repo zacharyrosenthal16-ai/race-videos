@@ -27,6 +27,15 @@ slam_close=[i for i in range(1,NS) if CLOSE[i]<1 and CLOSE[i-1]>=1]
 def colr(i):
     h=(i*0.6180339)%1.0; return colorsys.hsv_to_rgb(h,0.72,1.0)
 COLS=[colr(i) for i in range(1300)]; COLS[0]=(0.45,0.9,1.0)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","race"))
+TEAM=os.environ.get('TEAM'); OPP=os.environ.get('OPP'); TEAMC=OPPC=None
+if TEAM or OPP:
+    from flags import TEAMS
+    if TEAM:
+        TEAMC=TEAMS[TEAM]; p=[v/255 for v in TEAMC[0]]; q=[v/255 for v in TEAMC[1]]
+        lift=lambda c: tuple(min(1,v*0.85+0.15) for v in c)
+        COLS=[lift(q) if i%3==2 else lift(p) for i in range(1300)]
+    if OPP: OPPC=TEAMS[OPP]
 @functools.lru_cache(None)
 def tl(txt,size,color,glow):
     return np.asarray(text_layer(txt,size,color=color,fpath=ANTON,maxw=1000,glow=glow)).astype(np.float32)/255.0
@@ -40,6 +49,18 @@ def blend(fr,layer,cx,cy,alpha=1.0,scale=1.0):
 yy,xx=np.mgrid[0:H,0:W]; d=np.sqrt((xx-CX)**2+(yy-CY-60)**2)/1100
 BGI=np.clip(np.stack([24-12*d,12-6*d,14-8*d],-1),0,255).astype(np.uint8)
 def plate_shape(cr,face,top=True,alpha=1.0):
+    _plate_shape(cr,face,top,alpha)
+    if OPPC and THEME!='jaws': team_plate(cr,face,top,alpha)
+def team_plate(cr,face,top,alpha):
+    p=[v/255 for v in OPPC[0]]; q=[v/255 for v in OPPC[1]]
+    a,b={'press':(78,18),'spikes':(78,46),'blades':(78,14)}.get(THEME,(78,18))
+    y0,y1=(face-a,face-b) if top else (face+b,face+a)
+    cr.rectangle(CX-HW,y0,2*HW,y1-y0); cr.set_source_rgba(*p,alpha); cr.fill()
+    cr.rectangle(CX-HW,(y0 if top else y1-6),2*HW,6); cr.set_source_rgba(*q,alpha); cr.fill()
+    cr.select_font_face('Sans',cairo.FONT_SLANT_NORMAL,cairo.FONT_WEIGHT_BOLD); fs=min(40,(y1-y0)-6); cr.set_font_size(fs)
+    ab=OPPC[2]; e=cr.text_extents(ab); cr.move_to(CX-e[2]/2-e[0],(y0+y1)/2-e[3]/2-e[1])
+    cr.set_source_rgba(1,1,1,alpha); cr.show_text(ab)
+def _plate_shape(cr,face,top=True,alpha=1.0):
     s=-1 if top else 1; ph=78
     y0=face+s*ph; ya,yb=min(face,y0),max(face,y0)
     def rod(c1,c2):
@@ -159,12 +180,29 @@ def balls_draw(cr,arr):
     for x,y,r,c in arr:
         if -40<x<W+40 and -40<y<H+40:
             col=COLS[int(c)%1300]
+            if TEAMC:
+                p=[v/255 for v in TEAMC[0]]; q=[v/255 for v in TEAMC[1]]
+                lum=lambda c: 0.3*c[0]+0.59*c[1]+0.11*c[2]
+                if lum(p)<0.22: p=[v*0.55+0.35 for v in p]
+                if lum(q)<0.22: q=[v*0.55+0.35 for v in q]
+                cr.arc(x,y,r,0,2*math.pi); cr.set_source_rgb(*(q if int(c)%3==2 else p)); cr.fill()
+                if r>6:
+                    cr.arc(x,y,r*0.86,0,2*math.pi); cr.set_line_width(max(1.5,r*0.16)); cr.set_source_rgb(*(p if int(c)%3==2 else q)); cr.stroke()
+                if r>24:
+                    cr.select_font_face('Sans',cairo.FONT_SLANT_NORMAL,cairo.FONT_WEIGHT_BOLD); ab=TEAMC[2]; cr.set_font_size(r*(0.85 if len(ab)<=2 else 0.62))
+                    e=cr.text_extents(ab); cr.move_to(x-e[2]/2-e[0],y-e[3]/2-e[1]); cr.text_path(ab)
+                    cr.set_source_rgb(0,0,0); cr.set_line_width(max(2,r*0.08)); cr.stroke_preserve(); cr.set_source_rgb(1,1,1); cr.fill()
+                continue
             if r>14:
                 g=cairo.RadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r)
                 g.add_color_stop_rgb(0,min(1,col[0]+.5),min(1,col[1]+.5),min(1,col[2]+.5)); g.add_color_stop_rgb(1,col[0]*.75,col[1]*.75,col[2]*.75)
                 cr.set_source(g)
             else: cr.set_source_rgb(*col)
             cr.arc(x,y,r,0,2*math.pi); cr.fill()
+            if TEAMC and r>24:
+                cr.select_font_face('Sans',cairo.FONT_SLANT_NORMAL,cairo.FONT_WEIGHT_BOLD); ab=TEAMC[2]; cr.set_font_size(r*(0.9 if len(ab)<=2 else 0.7))
+                e=cr.text_extents(ab); cr.move_to(x-e[2]/2-e[0],y-e[3]/2-e[1]); cr.text_path(ab)
+                cr.set_source_rgb(0,0,0); cr.set_line_width(max(2,r*0.08)); cr.stroke_preserve(); cr.set_source_rgb(1,1,1); cr.fill()
 rng=np.random.default_rng(2)
 def count_color(n):
     if n<10: return (140,230,255)
@@ -228,7 +266,7 @@ def draw(fi):
     a=np.ndarray((H,W,4),np.uint8,buffer=glowsurf.get_data())[...,:3].copy()
     pl=np.ndarray((H,W,4),np.uint8,buffer=surf.get_data())
     small=cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA); g=cv2.resize(cv2.GaussianBlur(small,(0,0),5),(W,H))
-    fr=cv2.addWeighted(cv2.add(BGI,a),1.0,g,1.4,0)
+    fr=cv2.addWeighted(cv2.add(BGI,a),1.0,g,(0.6 if TEAMC else 1.4),0)
     # composite plates (premultiplied ARGB) over
     al=pl[...,3:4].astype(np.float32)/255.0
     fr=np.clip(fr*(1-al)+pl[...,:3],0,255).astype(np.uint8)
