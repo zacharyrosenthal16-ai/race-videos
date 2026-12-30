@@ -20,7 +20,8 @@
   "status": "made, not posted yet",
   "length": "17.6s",
   "opening": "near-death teaser",
-  "version": "v2 sudden death"
+  "version": "v2 sudden death",
+  "swipe_check": "done Dec 30: rebuilt from 40-60s to 15-18s"
  },
  {
   "date": "2026-12-30",
@@ -29,7 +30,10 @@
   "title": "Cowboys fans every single year 😭 #shorts #nfl #cowboys",
   "publishAt": "2026-12-30T20:07 ET",
   "platform": "youtube",
-  "youtube_id": "Zkg-dbHXmXs"
+  "youtube_id": "5OfJID0LMyw",
+  "length": "5.7s",
+  "swipe_check": "cut 1.5s of grinning off the start and the tail",
+  "note": "Zkg-dbHXmXs is the old 8s cut, private, unscheduled: ignore it"
  },
  {
   "date": "2026-12-31",
@@ -39,6 +43,7 @@
   "length": "14.8s",
   "opening": "near-death teaser",
   "status": "made, not posted yet",
-  "version": "v2 sudden death"
+  "version": "v2 sudden death",
+  "swipe_check": "done Dec 30: rebuilt from 40-60s to 15-18s"
  }
 ]
