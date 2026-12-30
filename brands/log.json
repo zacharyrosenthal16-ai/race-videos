@@ -1,2 +1,19 @@
-[{"date":"2026-12-30","slug":"soda_1","matchup":"Coke/Pepsi/Dr Pepper","title":"Coke vs Pepsi vs Dr Pepper: only one survives 🥤 #shorts","platform":"youtube"},
- {"date":"2026-12-31","slug":"phones_1","matchup":"iPhone/Samsung/Google","title":"iPhone vs Samsung vs Google: only one survives 📱 #shorts","status":"made, not posted yet"}]
+[
+ {
+  "date": "2026-12-30",
+  "slug": "soda_1",
+  "matchup": "Coke/Pepsi/Dr Pepper",
+  "title": "Coke vs Pepsi vs Dr Pepper: only one survives 🥤 #shorts",
+  "platform": "youtube",
+  "postId": "93bcafa9-0ff0-45dc-8031-5e92e9925226",
+  "youtube_id": "XPmeC7QllWE",
+  "status": "posted 2026-12-30 ~16:51 ET"
+ },
+ {
+  "date": "2026-12-31",
+  "slug": "phones_1",
+  "matchup": "iPhone/Samsung/Google",
+  "title": "iPhone vs Samsung vs Google: only one survives 📱 #shorts",
+  "status": "made, not posted yet"
+ }
+]
