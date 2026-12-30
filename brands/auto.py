@@ -1,15 +1,17 @@
 """Make one 3-way string battle end to end.
 python3 brands/auto.py '{"slug":"phones_1","names":["IPHONE","SAMSUNG","GOOGLE"],"ball":[["IPHONE"],["SAMSUNG"],["GOOGLE"]],"colors":[[..],[..],[..]],"title":"IPHONE vs SAMSUNG vs GOOGLE"}'
-Picks a random dramatic battle (nobody chooses the winner), renders, compresses, logs. Prints RESULT_JSON."""
+Add --short for a ~35 second battle. Picks a random dramatic battle (nobody chooses the winner), renders, compresses, logs. Prints RESULT_JSON."""
 import sys, os, json, random, subprocess, datetime
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from sim import run
 import numpy as np
 from multiprocessing import Pool
 P=dict(start=12,add0=8,cr=.75,dens=.15,maxs=20,speed=680)
+SHORT='--short' in sys.argv
+LO,HI,FA,FB=(26,38,8,20) if SHORT else (52,64,12,32)
 def good(s):
     r=run(s,**P)
-    if not r['end'] or not 52<r['end']<64 or not 12<r['outs'][0][0]<32: return None
+    if not r['end'] or not LO<r['end']<HI or not FA<r['outs'][0][0]<FB: return None
     h=r['hist']; w=r['win']; d=int(r['outs'][0][0]*10)
     return s if h[d:-3,w].min()<=2 and (h[d:].argmax(1)==w).mean()<.65 else None
 if __name__=='__main__':
@@ -25,6 +27,6 @@ if __name__=='__main__':
     subprocess.run([sys.executable,HERE+'/make.py',cf],check=True)
     out=os.path.abspath(os.path.join(HERE,'..','videos',cfg['out'])); tmp=out[:-4]+'_s.mp4'
     subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',out,'-c:v','libx264','-preset','medium','-crf','21','-maxrate','6M','-bufsize','12M','-pix_fmt','yuv420p','-af','loudnorm=I=-14:TP=-1.5','-ar','44100','-c:a','aac','-b:a','192k','-movflags','+faststart',tmp],check=True); os.replace(tmp,out)
-    subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',out,'-vf',"select='eq(n,15)+eq(n,120)+eq(n,900)+eq(n,1500)',scale=360:-1,tile=4x1",'-frames:v','1',f'/tmp/{slug}.png'],check=True)
+    subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',out,'-vf',"select='eq(n,20)+eq(n,60)+eq(n,150)+eq(n,800)',scale=360:-1,tile=4x1",'-frames:v','1',f'/tmp/{slug}.png'],check=True)
     r=run(seed,**P)
     print('RESULT_JSON '+json.dumps(dict(file=out,bytes=os.path.getsize(out),winner=cfg['names'][r['win']],sheet=f'/tmp/{slug}.png')))

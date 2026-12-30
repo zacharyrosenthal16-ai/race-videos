@@ -14,8 +14,21 @@ outs=S['outs']
 tmap=[]; t=0
 while t<end+1.0:
     tmap.append(t); slow=any(o-.5<t<o+.22 for o,_ in outs); t+=(.28 if slow else 1)/FPS
-NB=len(tmap); NF=NB+int(2.4*FPS); tm=np.array(tmap)
-def ot(ts): return float(np.interp(ts,tm,np.arange(NB)/FPS))
+main=tmap
+# cold open: the eventual winner nearly dying, then cut to the start
+cn=[len(f[1][win]) for f in fr]; k0=int(outs[0][0]*HZ)+140; k1=int(end*HZ)-150
+low=min(cn[k0:k1]); runs=[]; q=k0
+while q<k1:
+    if cn[q]<=low+1:
+        e=q
+        while e<k1 and cn[e]<=low+1: e+=1
+        if min(cn[q:e])==low: runs.append((e-q,q))
+        q=e
+    else: q+=1
+rl,rs=max(runs)  # freeze-slow through the whole near-death, stop before it recovers
+teaser=[(rs+1+(rl-2)*i/int(1.3*FPS))/HZ for i in range(int(1.3*FPS))]; NT=len(teaser)
+tmap=teaser+main; NB=len(tmap); NF=NB+int(1.3*FPS); tm=np.array(main)
+def ot(ts): return NT/FPS+float(np.interp(ts,tm,np.arange(len(main))/FPS))
 print('length',round(NF/FPS,1),'winner',N[win],'outs',[(round(ot(o),1),N[i]) for o,i in outs])
 _c={}
 def T(s,size,col=(255,255,255),stroke=0):
@@ -102,9 +115,12 @@ def draw(c,n):
     for q in range(max(0,k-100),k+1,4):
         for i in range(len(N)):
             if al[i] and len(fr[q][1][i])<=cfg.get('low',12): lo=(len(fr[q][1][i]),i)
-    if msg: put(c,msg[0],W/2,y,84,tuple(int(255*(v+(1-v)*.4)) for v in msg[1]),8)
-    elif ts<2.6: put(c,'TOUCH A STRING = CUT IT',W/2,y,70)
-    elif ts<5.2: put(c,'0 STRINGS = OUT',W/2,y,76)
+    if n<NT:
+        w=min(1,n/4); put(c,f'{N[win]}:',W/2,1450,84,sc=1.25-.25*w,stroke=8); put(c,f'{cnt[win]} STRING'+('S' if cnt[win]!=1 else '')+' LEFT...',W/2,1560,96,(255,214,70),8,sc=1.25-.25*w)
+    elif msg: put(c,msg[0],W/2,y,84,tuple(int(255*(v+(1-v)*.4)) for v in msg[1]),8)
+    elif ts<2: put(c,'PICK ONE. NOW.',W/2,y,100,(255,214,70),8)
+    elif ts<4.2: put(c,'TOUCH A STRING = CUT IT',W/2,y,70)
+    elif ts<6.4: put(c,'0 STRINGS = OUT',W/2,y,76)
     elif sum(al)>1 and lo[0]<=cfg.get('low',12): put(c,f'{N[lo[1]]}: {lo[0]} LEFT!',W/2,y,76,tuple(int(255*(v+(1-v)*.4)) for v in C[lo[1]]),8,sc=1+.05*math.sin(n*.9))
     elif n<NB: put(c,'WHO YOU GOT?' if sum(al)>2 else 'FINAL 2',W/2,y,66,(200,206,225))
     if n>=NB-6:
@@ -114,8 +130,10 @@ def draw(c,n):
         for _ in range(90):
             x0=rg.uniform(0,W); y0=rg.uniform(-900,300)+d*rg.uniform(450,900); c.save(); c.translate(x0,y0); c.rotate(rg.uniform(0,6)+d*5); c.set_source_rgba(*rg.choice(C+[(1,1,1),(1,.84,.27)]),u); c.rectangle(-9,-6,18,12); c.fill(); c.restore()
         put(c,N[win],W/2,790,190,stroke=10,a=u,sc=1+.25*(1-u)); put(c,'WINS!',W/2,990,150,(255,214,70),10,u); put(c,'WHO SHOULD BATTLE NEXT?',W/2,1190,64,a=u)
+def flash(c,n):
+    if NT<=n<NT+5: c.set_source_rgba(1,1,1,.8*(1-(n-NT)/5)); c.paint()
 def frame(n):
-    s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); draw(cairo.Context(s),n); s.flush(); return s
+    s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); c=cairo.Context(s); draw(c,n); flash(c,n); s.flush(); return s
 def audio(path):
     sr=44100; A=np.zeros(int((NF/FPS+.1)*sr)); sc=[0,3,5,7,10,12,15,17,19,22,24]
     def add(ts,x,v):
@@ -132,10 +150,13 @@ def audio(path):
     for e in ev:
         if e[1]=='clash': add(ot(e[0]),pl(130,.18,.6),.35)
     beat=60/118; kt=np.arange(int(.22*sr))/sr; kick=np.sin(6.2832*(48*kt+9*(1-np.exp(-kt*30))))*np.exp(-kt*16)
+    q=np.arange(int(NT/FPS*sr))/sr; add(0,np.sin(6.2832*(70*q+60*q*q))*np.minimum(1,q*3),.35)
+    for i in range(5): add(i*NT/FPS/5,pl(98,.2,.6),.4)
+    add(NT/FPS,pl(660,.6),.3)
     b=0; bass=[55,55,65.4,49]
-    while b*beat<NB/FPS:
-        add(b*beat,kick,.42)
-        if b%2: add(b*beat+beat/2,pl(bass[(b//8)%4]*2,.3,.5),.16)
+    while b*beat<(NB-NT)/FPS:
+        add(NT/FPS+b*beat,kick,.42)
+        if b%2: add(NT/FPS+b*beat+beat/2,pl(bass[(b//8)%4]*2,.3,.5),.16)
         b+=1
     for o,_ in outs:
         q=np.arange(int(1.1*sr))/sr; add(ot(o),np.sin(6.2832*(40*q+22*(1-np.exp(-q*9))))*np.exp(-q*3.5),.9); add(ot(o),pl(880,.7),.2)

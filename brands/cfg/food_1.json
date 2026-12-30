@@ -1,0 +1,1 @@
+{"sub": "ONLY ONE SURVIVES", "lw": 6, "dot": 10, "low": 1, "seed": 64726349, "sim": {"start": 12, "add0": 8, "cr": 0.75, "dens": 0.15, "maxs": 20, "speed": 680}, "out": "battle_food_1.mp4", "names": ["PIZZA", "BURGERS", "TACOS"], "ball": [["PIZZA"], ["BURG", "ERS"], ["TACOS"]], "colors": [[230, 45, 40], [245, 165, 30], [40, 175, 95]], "title": "PIZZA vs BURGERS vs TACOS"}

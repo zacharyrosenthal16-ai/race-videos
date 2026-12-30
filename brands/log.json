@@ -7,14 +7,18 @@
   "platform": "youtube",
   "postId": "93bcafa9-0ff0-45dc-8031-5e92e9925226",
   "youtube_id": "XPmeC7QllWE",
-  "status": "posted 2026-12-30 ~16:51 ET"
+  "status": "posted 2026-12-30 ~16:51 ET",
+  "length": "63s",
+  "opening": "old, no teaser"
  },
  {
   "date": "2026-12-31",
   "slug": "phones_1",
   "matchup": "iPhone/Samsung/Google",
   "title": "iPhone vs Samsung vs Google: only one survives 📱 #shorts",
-  "status": "made, not posted yet"
+  "status": "made, not posted yet",
+  "length": "60s",
+  "opening": "near-death teaser"
  },
  {
   "date": "2026-12-30",
@@ -22,6 +26,16 @@
   "slug": "clip_cowboys_nextyear",
   "title": "Cowboys fans every single year 😭 #shorts #nfl #cowboys",
   "publishAt": "2026-12-30T20:07 ET",
-  "platform": "youtube"
+  "platform": "youtube",
+  "youtube_id": "Zkg-dbHXmXs"
+ },
+ {
+  "date": "2026-12-31",
+  "slug": "food_1",
+  "matchup": "Pizza/Burgers/Tacos",
+  "title": "Pizza vs Burgers vs Tacos: only one survives 🍕 #shorts",
+  "length": "~35s",
+  "opening": "near-death teaser",
+  "status": "made, not posted yet"
  }
 ]
