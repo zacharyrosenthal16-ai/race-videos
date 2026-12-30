@@ -11,12 +11,17 @@ LW=cfg.get('lw',1.8); DOT=cfg.get('dot',5)
 S=run(cfg['seed'],rec=True,**cfg['sim']); fr=S['frames']; ev=S['ev']; win=S['win']; end=S['end']
 outs=S['outs']
 # output time -> sim time, slowed around each knockout
+SD=S.get('sd')
+def lowest(k):
+    f=fr[min(k,len(fr)-1)]; q=[(len(f[1][i]),i) for i in range(len(N)) if f[2][i]]
+    return min(q) if len(q)>1 else (99,0)
 tmap=[]; t=0
-while t<end+1.0:
-    tmap.append(t); slow=any(o-.5<t<o+.22 for o,_ in outs); t+=(.28 if slow else 1)/FPS
+while t<end+.7:
+    tmap.append(t); k=int(t*HZ); near=any(o-.42<t<o+.18 for o,_ in outs); lo=min(lowest(k)[0],lowest(k+20)[0])
+    v=.3 if near else ((1.15 if SD and t>SD else .8) if lo<=2 and t>3 else (1.5 if lo>=7 else 1.15)); t+=v/FPS
 main=tmap
 # cold open: the eventual winner nearly dying, then cut to the start
-cn=[len(f[1][win]) for f in fr]; k0=int(outs[0][0]*HZ)+140; k1=int(end*HZ)-150
+cn=[len(f[1][win]) for f in fr]; k0=int(outs[0][0]*HZ)+40; k1=int(end*HZ)-50
 low=min(cn[k0:k1]); runs=[]; q=k0
 while q<k1:
     if cn[q]<=low+1:
@@ -25,7 +30,7 @@ while q<k1:
         if min(cn[q:e])==low: runs.append((e-q,q))
         q=e
     else: q+=1
-rl,rs=max(runs)  # freeze-slow through the whole near-death, stop before it recovers
+rl,rs=max([x for x in runs if x[0]>4] or [(30,k0)])  # freeze-slow through the whole near-death, stop before it recovers
 teaser=[(rs+1+(rl-2)*i/int(1.3*FPS))/HZ for i in range(int(1.3*FPS))]; NT=len(teaser)
 tmap=teaser+main; NB=len(tmap); NF=NB+int(1.3*FPS); tm=np.array(main)
 def ot(ts): return NT/FPS+float(np.interp(ts,tm,np.arange(len(main))/FPS))
@@ -45,26 +50,26 @@ def put(c,s,x,y,size,col=(255,255,255),stroke=0,a=1,sc=1,maxw=960):
     c.save(); c.translate(x,y); c.scale(sc,sc); c.set_source_surface(im,-w/2,-h/2); c.paint_with_alpha(max(0,min(1,a))); c.restore()
 def rr(c,x,y,w,h,r):
     c.new_path(); c.arc(x+w-r,y+r,r,-1.571,0); c.arc(x+w-r,y+h-r,r,0,1.571); c.arc(x+r,y+h-r,r,1.571,3.1416); c.arc(x+r,y+r,r,3.1416,4.712); c.close_path()
+Z=np.ones(NF); PX=np.zeros((NF,2)); tg=np.array([0.,0.]); z=1.
+for n in range(NF):
+    ts=tmap[min(n,NB-1)]; k=min(len(fr)-1,int(ts*HZ)); l,i=lowest(k); al=fr[k][2]
+    hot=(l<=2 and (n<NT or ts>3)) or any(o-.42<ts<o+.3 for o,_ in outs); base=(R/fr[k][3])**.35 if n>=NT else 1.1; two=sum(al)==2
+    want=base*(1.28 if hot else 1.0)
+    if any(0<=ts-o<.3 for o,_ in outs): i=[j for o,j in outs if 0<=ts-o<.3][0]
+    p=fr[k][0][i]*(.55 if hot else 0)
+    if hot and two and not any(0<=ts-o<.3 for o,_ in outs): p=np.mean([fr[k][0][j] for j in range(len(N)) if al[j]],axis=0)*.8
+    if n==NT: z=1.; tg=np.array([0.,0.])
+    z+=(want-z)*(.22 if hot else .1); tg=tg+(p-tg)*(.22 if hot else .1); Z[n]=z; PX[n]=tg
 hits=[e for e in ev if e[1]=='hit']; cuts=[e for e in ev if e[1]=='cut']
 def draw(c,n):
-    ts=tmap[min(n,NB-1)]; k=min(len(fr)-1,int(ts*HZ)); pos,st,al=fr[k]
+    ts=tmap[min(n,NB-1)]; k=min(len(fr)-1,int(ts*HZ)); pos,st,al,R=fr[k]; dead=bool(SD and ts>=SD and n>=NT); two=sum(al)==2
     g=cairo.LinearGradient(0,0,0,H); g.add_color_stop_rgb(0,.055,.06,.12); g.add_color_stop_rgb(1,.02,.02,.05); c.set_source(g); c.paint()
-    # title
-    put(c,cfg['title'],W/2,165,92); put(c,cfg['sub'],W/2,262,50,(255,214,70))
-    # tug of war bar
-    cnt=[len(s) if al[i] else 0 for i,s in enumerate(st)]
-    # one fixed card per side: name and strings left
-    for i in range(len(N)):
-        bw=300; x=70+i*320; on=al[i]
-        rr(c,x,300,bw,112,24); c.set_source_rgba(*(C[i] if on else (.2,.21,.26)),1); c.fill()
-        put(c,N[i],x+bw/2,328,36,maxw=270,a=1 if on else .45)
-        put(c,str(cnt[i]) if on else 'OUT',x+bw/2,378,56,a=1 if on else .6)
     sh=0
     for o,_ in outs:
         d=ts-o
         if 0<=d<.35: sh=14*(1-d/.35)
-    c.save(); c.translate(CX+sh*math.sin(n*2.3),CY+sh*math.cos(n*3.1))
-    g=cairo.RadialGradient(0,0,20,0,0,R); g.add_color_stop_rgb(0,.10,.11,.19); g.add_color_stop_rgb(1,.035,.04,.08)
+    c.save(); c.translate(CX+sh*math.sin(n*2.3),CY+sh*math.cos(n*3.1)); c.scale(Z[n],Z[n]); c.translate(-PX[n][0],-PX[n][1])
+    g=cairo.RadialGradient(0,0,20,0,0,R); g.add_color_stop_rgb(0,*((.26,.05,.07) if dead else (.10,.11,.19))); g.add_color_stop_rgb(1,.035,.04,.08)
     c.arc(0,0,R,0,6.2832); c.set_source(g); c.fill()
     # strings
     for i in range(len(N)):
@@ -80,7 +85,7 @@ def draw(c,n):
             for h in e[4]:
                 ax,ay=R*math.cos(h),R*math.sin(h); c.move_to(ax,ay); c.line_to(ax+(px-ax)*.4*f,ay+(py-ay)*.4*f)
             c.stroke()
-    c.arc(0,0,R,0,6.2832); c.set_source_rgb(.93,.95,1); c.set_line_width(9); c.stroke()
+    c.arc(0,0,R,0,6.2832); c.set_source_rgb(*((1,.22+.2*math.sin(n*.8),.2) if dead else (.93,.95,1))); c.set_line_width(14 if dead else 9); c.stroke()
     for i in range(len(N)):
         if al[i]:
             for h in st[i]: c.move_to(R*math.cos(h),R*math.sin(h)); c.arc(R*math.cos(h),R*math.sin(h),DOT,0,6.2832)
@@ -107,22 +112,35 @@ def draw(c,n):
                 c.arc(p[0]+math.cos(a)*z,p[1]+math.sin(a)*z+200*d*d,rg.uniform(4,15)*(1-d/1.1),0,6.2832); c.set_source_rgba(*(C[i] if rg.random()<.7 else (1,1,1)),1-d/1.1); c.fill()
             c.arc(p[0],p[1],BR+d*700,0,6.2832); c.set_source_rgba(1,1,1,max(0,.7-d)); c.set_line_width(10); c.stroke()
     c.restore()
+    g=cairo.LinearGradient(0,0,0,470); g.add_color_stop_rgba(0,.04,.045,.09,1); g.add_color_stop_rgba(.88,.04,.045,.09,1); g.add_color_stop_rgba(1,.04,.045,.09,0); c.set_source(g); c.rectangle(0,0,W,470); c.fill()
+    g=cairo.LinearGradient(0,1390,0,1480); g.add_color_stop_rgba(0,.03,.03,.07,0); g.add_color_stop_rgba(1,.03,.03,.07,.9); c.set_source(g); c.rectangle(0,1390,W,530); c.fill()
+    # title
+    put(c,cfg['title'],W/2,165,92); put(c,cfg['sub'],W/2,262,50,(255,214,70))
+    # tug of war bar
+    cnt=[len(s) if al[i] else 0 for i,s in enumerate(st)]
+    # one fixed card per side: name and strings left
+    for i in range(len(N)):
+        bw=300; x=70+i*320; on=al[i]
+        rr(c,x,300,bw,112,24); c.set_source_rgba(*(C[i] if on else (.2,.21,.26)),1); c.fill()
+        put(c,N[i],x+bw/2,328,36,maxw=270,a=1 if on else .45)
+        put(c,str(cnt[i]) if on else 'OUT',x+bw/2,378,56,a=1 if on else .6)
     # line under the ring
-    y=1485; msg=None
+    y=1500; msg=None
     for o,i in outs[:-1]:
-        if 0<=ts-o<2.6: msg=(f'{N[i]} IS OUT!',C[i])
+        if 0<=ts-o<1.1: msg=(f'{N[i]} OUT!',C[i])
     lo=(99,0)
-    for q in range(max(0,k-100),k+1,4):
+    for q in range(max(0,k-40),k+1,4):
         for i in range(len(N)):
-            if al[i] and len(fr[q][1][i])<=cfg.get('low',12): lo=(len(fr[q][1][i]),i)
+            if al[i] and len(fr[q][1][i])<=(3 if dead else cfg.get('low',12)): lo=(len(fr[q][1][i]),i)
     if n<NT:
         w=min(1,n/4); put(c,f'{N[win]}:',W/2,1450,84,sc=1.25-.25*w,stroke=8); put(c,f'{cnt[win]} STRING'+('S' if cnt[win]!=1 else '')+' LEFT...',W/2,1560,96,(255,214,70),8,sc=1.25-.25*w)
     elif msg: put(c,msg[0],W/2,y,84,tuple(int(255*(v+(1-v)*.4)) for v in msg[1]),8)
     elif ts<2: put(c,'PICK ONE. NOW.',W/2,y,100,(255,214,70),8)
-    elif ts<4.2: put(c,'TOUCH A STRING = CUT IT',W/2,y,70)
-    elif ts<6.4: put(c,'0 STRINGS = OUT',W/2,y,76)
-    elif sum(al)>1 and lo[0]<=cfg.get('low',12): put(c,f'{N[lo[1]]}: {lo[0]} LEFT!',W/2,y,76,tuple(int(255*(v+(1-v)*.4)) for v in C[lo[1]]),8,sc=1+.05*math.sin(n*.9))
-    elif n<NB: put(c,'WHO YOU GOT?' if sum(al)>2 else 'FINAL 2',W/2,y,66,(200,206,225))
+    elif ts<3.6: put(c,'CUT ALL THEIR STRINGS',W/2,y,80)
+    elif SD and 0<=ts-SD<1.3: put(c,'SUDDEN DEATH',W/2,y-20,120,(255,70,60),10,sc=1+.06*math.sin(n*.9)); put(c,'NO NEW STRINGS',W/2,y+90,60)
+    elif sum(al)>1 and lo[0]<=(3 if dead else cfg.get('low',12)): put(c,f'{N[lo[1]]}: {lo[0]} LEFT!',W/2,y,76,tuple(int(255*(v+(1-v)*.4)) for v in C[lo[1]]),8,sc=1+.05*math.sin(n*.9))
+    elif n<NB and two: put(c,'THE RING IS SHRINKING',W/2,y,84,(255,214,70))
+    elif n<NB and sum(al)>2: put(c,'WHO YOU GOT?' if sum(al)>2 else 'THE RING IS SHRINKING',W/2,y,84,(255,214,70))
     if n>=NB-6:
         u=min(1,(n-NB+6)/8); c.set_source_rgba(.02,.02,.05,.72*u); c.paint()
         g=cairo.RadialGradient(W/2,820,60,W/2,820,620); g.add_color_stop_rgba(0,*C[win],.8*u); g.add_color_stop_rgba(1,*C[win],0); c.set_source(g); c.paint()
@@ -135,33 +153,38 @@ def flash(c,n):
 def frame(n):
     s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); c=cairo.Context(s); draw(c,n); flash(c,n); s.flush(); return s
 def audio(path):
-    sr=44100; A=np.zeros(int((NF/FPS+.1)*sr)); sc=[0,3,5,7,10,12,15,17,19,22,24]
+    sr=44100; A=np.zeros(int((NF/FPS+.1)*sr))
     def add(ts,x,v):
         i=int(ts*sr); m=min(len(x),len(A)-i)
-        if m>0: A[i:i+m]+=x[:m]*v
-    def pl(f,d,bright=.35):
-        q=np.arange(int(d*sr))/sr; e=np.exp(-q*7/d)*np.minimum(1,q/.004); return e*(np.sin(6.2832*f*q)+bright*np.sin(12.566*f*q)*np.exp(-q*12))
-    for z,e in enumerate(hits):
-        step=int(np.interp(len([1 for h in hits[:z] if h[0]>e[0]-3]),[0,10],[0,6])); add(ot(e[0]),pl(220*2**((sc[min(10,step+e[2]*2)])/12),.45),.30)
-    last=-1
-    for e in cuts:
-        tt=ot(e[0])
-        if tt-last>.05: last=tt; add(tt,pl(1250+90*(len(e[4])%6),.07,.1),.07)
-    for e in ev:
-        if e[1]=='clash': add(ot(e[0]),pl(130,.18,.6),.35)
-    beat=60/118; kt=np.arange(int(.22*sr))/sr; kick=np.sin(6.2832*(48*kt+9*(1-np.exp(-kt*30))))*np.exp(-kt*16)
-    q=np.arange(int(NT/FPS*sr))/sr; add(0,np.sin(6.2832*(70*q+60*q*q))*np.minimum(1,q*3),.35)
-    for i in range(5): add(i*NT/FPS/5,pl(98,.2,.6),.4)
-    add(NT/FPS,pl(660,.6),.3)
-    b=0; bass=[55,55,65.4,49]
-    while b*beat<(NB-NT)/FPS:
-        add(NT/FPS+b*beat,kick,.42)
-        if b%2: add(NT/FPS+b*beat+beat/2,pl(bass[(b//8)%4]*2,.3,.5),.16)
-        b+=1
-    for o,_ in outs:
-        q=np.arange(int(1.1*sr))/sr; add(ot(o),np.sin(6.2832*(40*q+22*(1-np.exp(-q*9))))*np.exp(-q*3.5),.9); add(ot(o),pl(880,.7),.2)
-    for q,x in enumerate((0,4,7,12)): add(NB/FPS+q*.1,pl(440*2**(x/12),1.2),.25)
-    A=np.tanh(A*.9); A=A/np.abs(A).max()*.85
+        if m>0 and i>=0: A[i:i+m]+=x[:m]*v
+    def drop(f0,f1,d,k=9):
+        q=np.arange(int(d*sr))/sr; f=f1+(f0-f1)*np.exp(-q*30); return np.sin(6.2832*np.cumsum(f)/sr)*np.exp(-q*k)
+    def saw(f,d,cut=6):
+        q=np.arange(int(d*sr))/sr; return sum(np.sin(6.2832*f*h*q)/h for h in range(1,cut))*np.exp(-q*5/d)*np.minimum(1,q/.004)
+    def pl(f,d):
+        q=np.arange(int(d*sr))/sr; return np.sin(6.2832*f*q)*np.exp(-q*7/d)*np.minimum(1,q/.003)
+    kick=drop(170,46,.3,10); clap=drop(420,190,.1,28)+.5*drop(900,500,.1,50); boom=drop(120,30,1.4,3)
+    T0=NT/FPS; tf=ot(outs[0][0]); ts_=ot(SD) if SD else 1e9; te=ot(end)
+    # cold open: heartbeat + rising tone
+    for i in range(4): add(i*T0/4,kick,.9); add(i*T0/4+.11,kick,.5)
+    q=np.arange(int(T0*sr))/sr; add(0,np.sin(6.2832*(90*q+150*q*q))*(q/T0),.28); add(T0,boom,.9)
+    t=T0; b=0; root=[55,55,65.41,49]
+    while t<te:
+        bpm=128 if t<tf else (150 if t<ts_ else 178); st=60/bpm
+        add(t,kick,.75)
+        if b%2: add(t,clap,.4)
+        f=root[(b//8)%4]*(2**(3/12) if t>ts_ else 1)
+        for z in (0,.5) if t<tf else (0,.25,.5,.75): add(t+z*st,saw(f*(2 if z in(.25,.75) else 1),st*.45),.2)
+        if b%4==3: add(t+st*.5,pl(f*8,.15),.12)
+        t+=st; b+=1
+    for e in hits:
+        if ot(e[0])<te: add(ot(e[0]),drop(500+90*e[2],180,.09,25),.22)
+    for o,_ in outs: add(ot(o),boom,1.1); add(ot(o),pl(1320,.5),.18)
+    if SD:
+        q=np.arange(int(.9*sr))/sr; add(ts_-.9,np.sin(6.2832*(160*q+320*q*q))*(q/.9)**2,.35); add(ts_,boom,1.); 
+        for i in range(3): add(ts_+i*.16,saw(233,.13),.4)
+    for i,x in enumerate((0,4,7,12)): add(NB/FPS-.15+i*.07,saw(220*2**(x/12),.6),.28)
+    A=np.tanh(A*1.1); A=A/np.abs(A).max()*.88
     with wave.open(path,'w') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((A*32767).astype('<i2').tobytes())
 if __name__=='__main__':
     if len(sys.argv)>2 and sys.argv[2]=='still':

@@ -9,3 +9,5 @@ Rules
 - Cost: vidiq_generate_video minimax-h3 8s 480p draft 24 credits, then vidiq_media_upscale 1080p 16 credits. Look at frames BEFORE paying for the upscale. Then clips/caption.py.
 - On YouTube set containsSyntheticMedia true (realistic AI person).
 Log in brands/log.json with "type":"clip".
+
+- Run the 1am test in brands/README.md. The turn in the joke should come by about 2.5 seconds: trim the start and end of the 8s clip if needed (the Cowboys clip was cut from 8s to 5.7s).
