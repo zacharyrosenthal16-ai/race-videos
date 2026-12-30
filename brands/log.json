@@ -36,7 +36,7 @@
   "note": "Zkg-dbHXmXs is the old 8s cut, private, unscheduled: ignore it"
  },
  {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "slug": "food_1",
   "matchup": "Pizza/Burgers/Tacos",
   "title": "Pizza vs Burgers vs Tacos: only one survives 🍕 #shorts",
@@ -45,5 +45,15 @@
   "status": "made, not posted yet",
   "version": "v2 sudden death",
   "swipe_check": "done Dec 30: rebuilt from 40-60s to 15-18s"
+ },
+ {
+  "date": "2026-12-31",
+  "type": "wheel",
+  "slug": "wheel_medusa_reaper",
+  "title": "Medusa hunts you. The Grim Reaper saves you. 💀 #shorts",
+  "length": "65.8s",
+  "publishAt": "2026-12-31T16:07 ET",
+  "platform": "youtube",
+  "swipe_check": "done Dec 30"
  }
 ]
