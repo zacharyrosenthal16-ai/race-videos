@@ -1,0 +1,19 @@
+"""Put meme text on an AI clip. python3 clips/caption.py in.mp4 out.mp4 "COWBOYS FANS" "EVERY SINGLE YEAR" '[[0,4.3,"\\"THIS IS OUR YEAR\\""],[4.3,99,"\\"OK... NEXT YEAR\\""]]'
+Top two lines stay up the whole time (say WHICH fan in line 1). The JSON lines are [start,end,text] at the bottom."""
+import sys,json,subprocess,os,tempfile
+from PIL import Image,ImageDraw,ImageFont
+F=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','fonts','Anton-Regular.ttf')
+src,out,a,b,l=sys.argv[1:6]; d=tempfile.mkdtemp()
+def lay(items,name):
+    im=Image.new('RGBA',(1080,1920)); dr=ImageDraw.Draw(im)
+    for s,size,y in items:
+        while ImageFont.truetype(F,size).getlength(s)>980: size-=4
+        dr.text((540,y),s,font=ImageFont.truetype(F,size),anchor='mm',fill='white',stroke_width=max(8,size//13),stroke_fill='black')
+    im.save(f'{d}/{name}.png')
+lay([(a,150,170),(b,84,278)],'top'); L=json.loads(l)
+for i,x in enumerate(L): lay([(x[2],104,1536)],f'l{i}')
+cmd=['ffmpeg','-nostdin','-v','error','-y','-i',src,'-i',f'{d}/top.png']
+for i in range(len(L)): cmd+=['-i',f'{d}/l{i}.png']
+fc='[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[v];[v][1:v]overlay[o0]'
+for i,x in enumerate(L): fc+=f";[o{i}][{i+2}:v]overlay=enable='between(t,{x[0]},{x[1]})'[o{i+1}]"
+subprocess.run(cmd+['-filter_complex',fc,'-map',f'[o{len(L)}]','-map','0:a?','-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-af','loudnorm=I=-14:TP=-1.5','-ar','44100','-c:a','aac','-b:a','192k','-movflags','+faststart',out],check=True)
