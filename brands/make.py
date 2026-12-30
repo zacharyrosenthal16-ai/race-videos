@@ -20,18 +20,8 @@ while t<end+.7:
     tmap.append(t); k=int(t*HZ); near=any(o-.42<t<o+.18 for o,_ in outs); lo=min(lowest(k)[0],lowest(k+20)[0])
     v=.3 if near else ((1.15 if SD and t>SD else .8) if lo<=2 and t>3 else (1.5 if lo>=7 else 1.15)); t+=v/FPS
 main=tmap
-# cold open: the eventual winner nearly dying, then cut to the start
-cn=[len(f[1][win]) for f in fr]; k0=int(outs[0][0]*HZ)+40; k1=int(end*HZ)-50
-low=min(cn[k0:k1]); runs=[]; q=k0
-while q<k1:
-    if cn[q]<=low+1:
-        e=q
-        while e<k1 and cn[e]<=low+1: e+=1
-        if min(cn[q:e])==low: runs.append((e-q,q))
-        q=e
-    else: q+=1
-rl,rs=max([x for x in runs if x[0]>4] or [(30,k0)])  # freeze-slow through the whole near-death, stop before it recovers
-teaser=[(rs+1+(rl-2)*i/int(1.3*FPS))/HZ for i in range(int(1.3*FPS))]; NT=len(teaser)
+# opening: everyone visible, PICK ONE, quick 3-2-1, then the fight
+teaser=[i*.10/FPS for i in range(int(1.35*FPS))]; main=[t for t in main if t>=teaser[-1]]; NT=len(teaser)
 tmap=teaser+main; NB=len(tmap); NF=NB+int(1.3*FPS); tm=np.array(main)
 def ot(ts): return NT/FPS+float(np.interp(ts,tm,np.arange(len(main))/FPS))
 print('length',round(NF/FPS,1),'winner',N[win],'outs',[(round(ot(o),1),N[i]) for o,i in outs])
@@ -53,7 +43,7 @@ def rr(c,x,y,w,h,r):
 Z=np.ones(NF); PX=np.zeros((NF,2)); tg=np.array([0.,0.]); z=1.
 for n in range(NF):
     ts=tmap[min(n,NB-1)]; k=min(len(fr)-1,int(ts*HZ)); l,i=lowest(k); al=fr[k][2]
-    hot=(l<=2 and (n<NT or ts>3)) or any(o-.42<ts<o+.3 for o,_ in outs); base=(R/fr[k][3])**.35 if n>=NT else 1.1; two=sum(al)==2
+    hot=(l<=2 and ts>3) or any(o-.42<ts<o+.3 for o,_ in outs); base=(R/fr[k][3])**.35 if n>=NT else 1.0; two=sum(al)==2
     want=base*(1.28 if hot else 1.0)
     if any(0<=ts-o<.3 for o,_ in outs): i=[j for o,j in outs if 0<=ts-o<.3][0]
     p=fr[k][0][i]*(.55 if hot else 0)
@@ -133,10 +123,10 @@ def draw(c,n):
         for i in range(len(N)):
             if al[i] and len(fr[q][1][i])<=(3 if dead else cfg.get('low',12)): lo=(len(fr[q][1][i]),i)
     if n<NT:
-        w=min(1,n/4); put(c,f'{N[win]}:',W/2,1450,84,sc=1.25-.25*w,stroke=8); put(c,f'{cnt[win]} STRING'+('S' if cnt[win]!=1 else '')+' LEFT...',W/2,1560,96,(255,214,70),8,sc=1.25-.25*w)
+        q=n/(NT/3); z=q-int(q); put(c,str(3-int(q)),CX,CY,330,(255,255,255),14,a=1-.35*z,sc=1.25-.35*min(1,z*2.5))
+        put(c,'PICK ONE',W/2,y+10,150,(255,214,70),10)
     elif msg: put(c,msg[0],W/2,y,84,tuple(int(255*(v+(1-v)*.4)) for v in msg[1]),8)
-    elif ts<2: put(c,'PICK ONE. NOW.',W/2,y,100,(255,214,70),8)
-    elif ts<3.6: put(c,'CUT ALL THEIR STRINGS',W/2,y,80)
+    elif ts<2.6: put(c,'CUT ALL THEIR STRINGS',W/2,y-10,88); put(c,'TO KNOCK THEM OUT',W/2,y+88,64,(255,214,70))
     elif SD and 0<=ts-SD<1.3: put(c,'SUDDEN DEATH',W/2,y-20,120,(255,70,60),10,sc=1+.06*math.sin(n*.9)); put(c,'NO NEW STRINGS',W/2,y+90,60)
     elif sum(al)>1 and lo[0]<=(3 if dead else cfg.get('low',12)): put(c,f'{N[lo[1]]}: {lo[0]} LEFT!',W/2,y,76,tuple(int(255*(v+(1-v)*.4)) for v in C[lo[1]]),8,sc=1+.05*math.sin(n*.9))
     elif n<NB and two: put(c,'THE RING IS SHRINKING',W/2,y,84,(255,214,70))
@@ -165,9 +155,8 @@ def audio(path):
         q=np.arange(int(d*sr))/sr; return np.sin(6.2832*f*q)*np.exp(-q*7/d)*np.minimum(1,q/.003)
     kick=drop(170,46,.3,10); clap=drop(420,190,.1,28)+.5*drop(900,500,.1,50); boom=drop(120,30,1.4,3)
     T0=NT/FPS; tf=ot(outs[0][0]); ts_=ot(SD) if SD else 1e9; te=ot(end)
-    # cold open: heartbeat + rising tone
-    for i in range(4): add(i*T0/4,kick,.9); add(i*T0/4+.11,kick,.5)
-    q=np.arange(int(T0*sr))/sr; add(0,np.sin(6.2832*(90*q+150*q*q))*(q/T0),.28); add(T0,boom,.9)
+    for i in range(3): add(i*T0/3,kick,.8); add(i*T0/3,pl(440,.25),.35)
+    add(T0,pl(880,.5),.4); add(T0,boom,.8)
     t=T0; b=0; root=[55,55,65.41,49]
     while t<te:
         bpm=128 if t<tf else (150 if t<ts_ else 178); st=60/bpm
