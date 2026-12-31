@@ -77,8 +77,10 @@
   "length": "4.9s",
   "publishAt": "2026-12-31T20:07 ET",
   "platform": "youtube",
-  "status": "made, not posted yet",
+  "status": "scheduled",
   "swipe_check": "cut 3s of standing still off the end, added slow zoom on the sad face, text on the shirt so it never covers face or hat",
-  "fact_check": "Dolphins 1-14 after Week 16, only win Oct 25 at the Jets"
+  "fact_check": "Dolphins 1-14 after Week 16, only win Oct 25 at the Jets",
+  "postId": "1e4c1c34-8bab-4a6d-b29b-775449da9a75",
+  "youtube_id": "e41NvPyZSQM"
  }
 ]
