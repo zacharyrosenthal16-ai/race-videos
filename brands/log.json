@@ -10,18 +10,26 @@
   "status": "posted 2026-12-30 ~16:51 ET",
   "length": "63s",
   "opening": "old, no teaser",
-  "version": "v1 slow"
+  "version": "v1 slow",
+  "youtube_views": {
+   "15h": 817
+  }
  },
  {
   "date": "2026-12-31",
   "slug": "phones_1",
   "matchup": "iPhone/Samsung/Google",
   "title": "iPhone vs Samsung vs Google: only one survives 📱 #shorts",
-  "status": "made, not posted yet",
+  "status": "scheduled",
   "length": "17.6s",
   "opening": "pick one 3-2-1",
   "version": "v2 sudden death",
-  "swipe_check": "done Dec 30: rebuilt from 40-60s to 15-18s"
+  "swipe_check": "done Dec 30: rebuilt from 40-60s to 15-18s",
+  "type": "battle",
+  "publishAt": "2026-12-31T12:07 ET",
+  "platform": "youtube",
+  "postId": "35eb802a-d305-45f6-be03-be0ae3f9d536",
+  "youtube_id": "7wDdSvX2mvY"
  },
  {
   "date": "2026-12-30",
@@ -33,7 +41,10 @@
   "youtube_id": "5OfJID0LMyw",
   "length": "5.7s",
   "swipe_check": "cut 1.5s of grinning off the start and the tail",
-  "note": "Zkg-dbHXmXs is the old 8s cut, private, unscheduled: ignore it"
+  "note": "Zkg-dbHXmXs is the old 8s cut, private, unscheduled: ignore it",
+  "youtube_views": {
+   "11h": 503
+  }
  },
  {
   "date": "2027-01-01",
@@ -55,6 +66,19 @@
   "publishAt": "2026-12-31T16:07 ET",
   "platform": "youtube",
   "swipe_check": "done Dec 30",
-  "postId": "2688122a-ca7b-4911-a82d-8bf5be7cbbfd"
+  "postId": "2688122a-ca7b-4911-a82d-8bf5be7cbbfd",
+  "youtube_id": "G9szLQYnO5A"
+ },
+ {
+  "date": "2026-12-31",
+  "type": "clip",
+  "slug": "clip_dolphins_onewin",
+  "title": "Dolphins fans at 1-14 😭 #shorts #nfl #dolphins",
+  "length": "4.9s",
+  "publishAt": "2026-12-31T20:07 ET",
+  "platform": "youtube",
+  "status": "made, not posted yet",
+  "swipe_check": "cut 3s of standing still off the end, added slow zoom on the sad face, text on the shirt so it never covers face or hat",
+  "fact_check": "Dolphins 1-14 after Week 16, only win Oct 25 at the Jets"
  }
 ]
