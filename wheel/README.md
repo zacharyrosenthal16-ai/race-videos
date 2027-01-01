@@ -13,3 +13,6 @@ Recipe
 5. Look at stills for every scene (`python3 ep_x.py still 0.3 2.9 ...` -> /tmp/w.png), then render, then the 1am test in brands/README.md. Captions must never overlap labels.
 You cannot hear it: say so.
 Log in brands/log.json with "type":"wheel".
+
+NEXT UP (told Zach, Jan 1; make this for Jan 2 unless he says otherwise, then delete this line): an evil AI robot hunts you, your sister saves you. Original robot design. Ends "Send this to your sister."
+When a video file is replaced under the same name, upload it with the commit hash in the raw.githubusercontent.com link, because the main link can serve the old copy for a few minutes.
