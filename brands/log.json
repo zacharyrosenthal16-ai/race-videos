@@ -107,8 +107,11 @@
   "length": "68.3s",
   "publishAt": "2027-01-01T16:07 ET",
   "platform": "youtube",
-  "status": "made, not posted yet",
-  "swipe_check": "garlic bar now fills from the start of the stat card, castle door opens sooner, dust pile moved clear of captions"
+  "status": "scheduled",
+  "swipe_check": "garlic bar now fills from the start of the stat card, castle door opens sooner, dust pile moved clear of captions",
+  "postId": "da99092f-c454-4c82-9143-8e8e8165cd2f",
+  "youtube_id": "G8XySI8BcGw",
+  "note": "example episode 2: wheel/ep_vampire_grandma.py; toon.py now also has vampire, bat, grandma, garlic, broom, castle. Grandma voice pFZP5JQG7iQjIQuC4Bku, vampire voice onwK4e9ZLuTAKqWW03F9"
  },
  {
   "date": "2027-01-01",
@@ -118,8 +121,10 @@
   "length": "5.7s",
   "publishAt": "2027-01-01T20:07 ET",
   "platform": "youtube",
-  "status": "made, not posted yet",
+  "status": "scheduled",
   "swipe_check": "cut the last 3s (repeat ranting, frozen popcorn), slowed the calm start to 1.9s so the text can be read, third text line added",
-  "fact_check": "Eagles 4-11 and eliminated after Week 16; next game is Jan 3 vs the 49ers"
+  "fact_check": "Eagles 4-11 and eliminated after Week 16; next game is Jan 3 vs the 49ers",
+  "postId": "8b47da3e-a5a0-4e65-a593-dbf4a7b34771",
+  "youtube_id": "2Ysrw9LZaw0"
  }
 ]
