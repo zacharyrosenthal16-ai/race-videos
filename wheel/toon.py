@@ -407,3 +407,49 @@ def castle(c,t,cam=0,light=1.,tint=(1,.55,.2),floor=1420,carpet=True):
         c.new_path(); c.move_to(0,floor+90); c.line_to(W,floor+90); c.line_to(W,floor+390); c.line_to(0,floor+390); c.close_path(); c.set_source_rgb(*mix((.06,.02,.04),(.55,.08,.16),light)); c.fill()
         for yy in(floor+104,floor+376): c.move_to(0,yy); c.line_to(W,yy); c.set_source_rgb(*mix((.1,.08,.04),(.95,.72,.25),light)); c.set_line_width(9); c.stroke()
     c.set_source_rgb(*INK); c.set_line_width(9); c.move_to(0,floor); c.line_to(W,floor); c.stroke()
+# ---------------------------------------------------------------- LITTLE BROTHER (always on his phone)
+BRO=dict(skin=hx('f6c79b'),hair=hx('a5502a'),hair2=hx('7c3719'),shirt=hx('7b5cff'),shirt2=hx('5a3fd0'),stripe=hx('c9f24b'),shorts=hx('2d3350'),sock=(1,1,1),shoe=hx('ff5a4d'),phone=hx('20202a'))
+def bread(c,x,y,s,rot=0):
+    """garlic bread slice"""
+    c.save(); c.translate(x,y); c.rotate(rot); c.scale(s,s)
+    curve(c,[(-58,-20),(-40,-50),(0,-56),(40,-50),(58,-20),(48,38),(0,46),(-48,38)]); fs(c,hx('c98235'),8)
+    curve(c,[(-42,-16),(-28,-36),(0,-40),(28,-36),(42,-16),(34,26),(0,32),(-34,26)]); c.set_source_rgb(*hx('ffe39a')); c.fill()
+    for i in range(7): ell(c,-26+(i*19)%56,-22+(i*13)%44,5,3.5,i); c.set_source_rgb(*hx('4f9a3a')); c.fill()
+    c.restore()
+def brother(c,x,y,s,t,mouth=0,arms='phone',eyes='phone',look=0,brow=0,tilt=0,flip=1):
+    """origin = floor centre, about 540*s tall"""
+    p=BRO; c.save(); c.translate(x,y); c.scale(s*flip,s); b=sin(t*2.4)*3
+    for sd in(-1,1):
+        limb(c,[(sd*34,-140),(sd*36,-80),(sd*36,-24)],28,p['skin'],lw=8); c.rectangle(sd*36-16,-50,32,24); fs(c,p['sock'],6)
+        curve(c,[(sd*10,0),(sd*10,-26),(sd*36,-34),(sd*70,-20),(sd*76,0)]); fs(c,p['shoe'],8)
+    curve(c,[(-74,-104),(-70,-196),(0,-204),(70,-196),(74,-104),(40,-92),(0,-120),(-40,-92)]); fs(c,p['shorts'],9)
+    def shirt(): curve(c,[(-82,-158),(-84,-270),(-44,-318),(0,-322),(44,-318),(84,-270),(82,-158),(0,-144)])
+    shirt(); fs(c,p['shirt'],10); c.save(); shirt(); c.clip(); c.rectangle(-100,-246,200,30); c.set_source_rgb(*p['stripe']); c.fill(); c.restore(); shirt(); c.set_source_rgb(*INK); c.set_line_width(10); c.stroke()
+    def arm(sd,m,e):
+        limb(c,[(sd*62,-290),m,e],28,p['skin'],lw=8); limb(c,[(sd*62,-290),((sd*62+m[0])/2,(-290+m[1])/2)],42,p['shirt2'],lw=8); ell(c,e[0],e[1],20,19); fs(c,p['skin'],8)
+    def phone(px,py,r=0,w=54,h=92):
+        c.save(); c.translate(px,py); c.rotate(r); c.rectangle(-w/2,-h/2,w,h); fs(c,p['phone'],8); ell(c,-w*.2,-h*.3,6,6); c.set_source_rgb(.5,.6,.8); c.fill(); c.restore()
+    c.save(); c.translate(0,-326); c.rotate(tilt+(.05 if eyes=='phone' else 0)); hy=-66+b
+    for sd in(-1,1): ell(c,sd*88,hy+8,17,22); fs(c,p['skin'],8)
+    ell(c,0,hy,90,84); fs(c,p['skin'],9)
+    if eyes=='phone': glow(c,0,hy+70,150,(.5,.85,1),.40)
+    curve(c,[(-98,hy-4),(-104,hy-62),(-72,hy-96),(-58,hy-132),(-22,hy-108),(8,hy-146),(34,hy-108),(76,hy-122),(82,hy-80),(108,hy-54),(98,hy-4),(72,hy-44),(44,hy-30),(18,hy-52),(-12,hy-30),(-44,hy-50),(-76,hy-32)]); fs(c,p['hair'],9)
+    for sd in(-1,1):
+        ex,ey=sd*35,hy+4
+        ell(c,ex,ey,22,23); fs(c,(1,1,1),7)
+        if eyes=='phone': ell(c,ex,ey+10,9,9); c.set_source_rgb(*INK); c.fill(); lid=-4
+        else: ell(c,ex+look*9,ey+(0 if eyes=='open' else 2),10,11); c.set_source_rgb(*INK); c.fill(); lid=None if eyes=='open' else -8
+        if lid is not None: 
+            c.save(); ell(c,ex,ey,22,23); c.clip(); c.rectangle(ex-30,ey-40,60,40+lid); c.set_source_rgb(*mix(p['skin'],INK,.12)); c.fill(); c.restore(); c.move_to(ex-21,ey+lid); c.line_to(ex+21,ey+lid); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+        c.move_to(ex-sd*18,ey-34+12*brow); c.line_to(ex+sd*18,ey-38-2*brow); c.set_source_rgb(*p['hair2']); c.set_line_width(9); c.stroke()
+        for q in((54,30),(66,24),(62,38)): ell(c,sd*q[0],hy+q[1],3.5,3.5); c.set_source_rgb(*hx('c8824e')); c.fill()
+    c.move_to(-5,hy+24); c.line_to(6,hy+25); c.set_source_rgb(*INK); c.set_line_width(6); c.stroke()
+    if mouth>.08: ell(c,0,hy+50,18,4+13*mouth); fs(c,(.45,.08,.12),6)
+    elif eyes=='open' and brow<=0: c.new_path(); c.arc(0,hy+40,20,.1*pi,.9*pi); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+    else: c.move_to(-16,hy+50); c.line_to(16,hy+47); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+    c.restore()
+    if arms=='phone': arm(-1,(-112,-220),(-26,-226)); arm(1,(112,-220),(26,-226)); phone(0,-252)
+    elif arms=='film': arm(-1,(-112,-226),(-92,-160)); arm(1,(136,-300),(150,-372)); phone(154,-412,.05)
+    elif arms=='hand': arm(-1,(-112,-226),(-40,-236)); phone(-34,-262); arm(1,(128,-262),(196,-290)); 
+    elif arms=='hip': arm(-1,(-130,-236),(-84,-180)); arm(1,(130,-236),(84,-180))
+    c.restore()

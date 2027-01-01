@@ -102,16 +102,14 @@
  {
   "date": "2027-01-01",
   "type": "wheel",
-  "slug": "wheel_vampire_grandma",
-  "title": "A vampire hunts you. Your grandma saves you. 🧄 #shorts",
-  "length": "68.3s",
+  "slug": "wheel_vampire_brother",
+  "title": "A vampire hunts you. Your little brother saves you. 🧄 #shorts",
+  "length": "66.3s",
   "publishAt": "2027-01-01T16:07 ET",
   "platform": "youtube",
-  "status": "scheduled",
+  "status": "made, swapping in",
   "swipe_check": "garlic bar now fills from the start of the stat card, castle door opens sooner, dust pile moved clear of captions",
-  "postId": "da99092f-c454-4c82-9143-8e8e8165cd2f",
-  "youtube_id": "G8XySI8BcGw",
-  "note": "example episode 2: wheel/ep_vampire_grandma.py; toon.py now also has vampire, bat, grandma, garlic, broom, castle. Grandma voice pFZP5JQG7iQjIQuC4Bku, vampire voice onwK4e9ZLuTAKqWW03F9"
+  "note": "replaces the grandma version (G8XySI8BcGw, ignore it). Ends on \"Send this to your brother\"."
  },
  {
   "date": "2027-01-01",
