@@ -1,11 +1,11 @@
-"""A vampire hunts you, your little brother saves you. python3 ep_vampire_brother.py [still t..|part a b out]  (t = seconds in the voice track). Brother lines are pitched up 1.2x in vo.mp3."""
+"""A vampire hunts you, your brother saves you. python3 ep_vampire_brother.py [still t..|part a b out]  (t = seconds in the voice track). Brother lines are pitched up 1.2x in vo.mp3."""
 import sys,os,re,json,subprocess,wave
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from toon import *
 from ep_vampire_grandma import wheel,wang,odds,shake,bang,cam,coffin,spiral,mirror,door,leaves,dust,puff
 WK=HERE+'/work/vampire_brother'; FPS=30
 LN="""0.02 One 0.26 wheel 0.52 picks 0.92 what 1.16 hunts 1.52-1.9 you 2.08 THE 2.48-2.86 VAMPIRE
-3.66 The 3.86 other 4.08 picks 4.50 what 4.74 saves 5.10-5.5 you 5.76 YOUR 6.12 LITTLE 6.36-6.76 BROTHER
+3.68 The 3.84 other 4.12 picks 4.50 what 4.74 saves 5.10-5.48 you 6.02 YOUR 6.22-6.70 BROTHER
 7.48 One 7.74 hasn't 8.16 eaten 8.36 in 8.68 300 9.34-9.92 years 10.58 The 10.68 other 10.94 just 11.40 ate 11.58 all 11.78 your 11.94 garlic 12.28-12.70 bread
 13.26 Do 13.46 you 13.62 survive 14.12 the 14.34-14.58 night?
 15.26 You 15.46 wake 15.70 up 15.92 in 16.04 a 16.14-16.50 coffin 17.26 It 17.42 is 17.60 not 17.90 your 18.26-18.68 coffin
@@ -63,7 +63,7 @@ def out(s):
         if s<=b: return (o+s-a)/SP
         o+=b-a
     return o/SP
-RED=['WEREWOLF','A CLOWN','KRAKEN','THE VAMPIRE','BANSHEE','MINOTAUR','MUMMY','YETI']; BLUE=['ZEUS','A GOOSE','BIGFOOT','YOUR LITTLE BROTHER','A KNIGHT','YOUR DENTIST','ONE DUCK','A WIZARD']
+RED=['WEREWOLF','A CLOWN','KRAKEN','THE VAMPIRE','BANSHEE','MINOTAUR','MUMMY','YETI']; BLUE=['ZEUS','A GOOSE','BIGFOOT','YOUR BROTHER','A KNIGHT','YOUR DENTIST','ONE DUCK','A WIZARD']
 def ptr(c): c.new_path(); c.move_to(540,500); c.line_to(495,415); c.line_to(585,415); c.close_path(); fs(c,(1,1,1),9)
 def scene_wheel(c,t):
     g=cairo.LinearGradient(0,0,0,H); g.add_color_stop_rgb(0,.20,.03,.07); g.add_color_stop_rgb(.5,.04,.02,.07); g.add_color_stop_rgb(1,.03,.07,.24); c.set_source(g); c.paint()
@@ -72,7 +72,7 @@ def scene_wheel(c,t):
     if w: u=max(.05,back(seg(t,2.05,2.35))); glow(c,540,1000,700,(1,.2,.25),.5*u); vampire(c,540,1560,1.25*u,t,0,.6*u,arms='cape'); put(c,'THE VAMPIRE',540,1640,190,(255,120,130),14,sc=u)
     c.translate(0,H)
     w=t>=5.7; wheel(c,540,900,430,BLUE,wang(t,3.0,5.7,3,8),[hx('2360c9'),hx('153a86')],3,w); ptr(c); put(c,'WHAT SAVES YOU',540,300,110,(110,180,255),10)
-    if w: u=max(.05,back(seg(t,5.7,6.0))); glow(c,540,1000,700,(.3,.6,1),.5*u); brother(c,540,1530,1.75*u,t); put(c,'YOUR LITTLE BROTHER',540,1640,180,(170,215,255),14,sc=u)
+    if w: u=max(.05,back(seg(t,5.7,6.0))); glow(c,540,1000,700,(.3,.6,1),.5*u); brother(c,540,1530,1.75*u,t); put(c,'YOUR BROTHER',540,1640,180,(170,215,255),14,sc=u)
     c.restore()
 def scene_vs(c,t):
     foc=0 if t<10.3 else (1 if t<12.95 else .5)
