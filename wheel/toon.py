@@ -232,3 +232,178 @@ def beam(c,x0,y0,x1,y1,t,a=1,w=46):
     n=math.hypot(x1-x0,y1-y0); 
     for ww,al,col in((w*2.6,.18,(1,.9,.2)),(w*1.3,.45,(1,.93,.3)),(w*.5,.95,(1,1,.85))):
         c.move_to(x0,y0); c.line_to(x1,y1); c.set_source_rgba(*col,al*a); c.set_line_width(ww*(1+.15*sin(t*40))); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+# ---------------------------------------------------------------- VAMPIRE (our own: teal-black hair, plum suit, big collar)
+VAM=dict(skin=hx('d9d3ee'),skin2=hx('a79fc9'),cape=hx('1d1830'),lining=hx('b3122e'),suit=hx('3b2a5c'),shirt=hx('f4f1fa'),hair=hx('10131f'),eye=hx('ff3b4e'),sock=hx('ffb52e'))
+def shoe(c,x,y,sd=1,s=1,mud=True):
+    c.save(); c.translate(x,y); c.scale(sd*s,s)
+    curve(c,[(-34,0),(-36,-34),(-8,-44),(14,-26),(58,-20),(66,0)]); fs(c,hx('15151d'),7)
+    c.move_to(-36,0); c.line_to(68,0); c.set_source_rgb(*hx('6b4a2a') if mud else INK); c.set_line_width(13); c.stroke()
+    if mud:
+        for q,r in((-20,10),(20,13),(48,9)): ell(c,q,-6,r,r*.8); c.set_source_rgb(*hx('7a5632')); c.fill()
+    c.restore()
+def vampire(c,x,y,s,t,mouth=0,eyes=.3,face='smug',arms='down',shoes=True,look=0,sick=0,tilt=0):
+    """origin = floor centre, about 800*s tall"""
+    p=dict(VAM); p['skin']=mix(p['skin'],hx('8fbf57'),sick)
+    c.save(); c.translate(x,y); c.scale(s,s); w=sin(t*2)*8
+    up=arms=='cape'
+    curve(c,[(-60,-560),(-190 if not up else -330,-470 if not up else -610),(-215 if not up else -370,-200 if not up else -330),(-235+w,-20),(-120,-44),(0,-20+w*.5),(120,-44),(235-w,-20),(215 if not up else 370,-200 if not up else -330),(190 if not up else 330,-470 if not up else -610),(60,-560)]); fs(c,p['lining'] if up else p['cape'],11)
+    if up:
+        for q in(-1,1):
+            for e in((-330,-560),(-345,-330),(-210,-60)): c.move_to(q*60,-520); c.line_to(q*-e[0],e[1]); c.set_source_rgb(*hx('7c0c20')); c.set_line_width(7); c.stroke()
+    for sd in(-1,1):
+        limb(c,[(sd*34,-280),(sd*40,-150),(sd*44,-40)],46,p['suit'],lw=8)
+        if shoes: shoe(c,sd*46,-4,sd)
+        else:
+            limb(c,[(sd*44,-70),(sd*44,-22),(sd*78,-16)],36,p['sock'],lw=7)
+            for yy in(-64,-44): c.move_to(sd*44-18,yy); c.line_to(sd*44+18,yy); c.set_source_rgb(*hx('e0483b')); c.set_line_width(9); c.stroke()
+    curve(c,[(-88,-250),(-96,-430),(-70,-520),(0,-536),(70,-520),(96,-430),(88,-250),(0,-236)]); fs(c,p['suit'],10)
+    c.new_path(); c.move_to(-42,-524); c.line_to(42,-524); c.line_to(0,-330); c.close_path(); fs(c,p['shirt'],7)
+    for q in(-1,1): c.new_path(); c.move_to(0,-500); c.line_to(q*46,-528); c.line_to(q*46,-476); c.close_path(); fs(c,p['lining'],6)
+    ell(c,0,-500,13,13); fs(c,hx('ffc93c'),6)
+    AR={'down':[(-1,(-140,-400),(-130,-290)),(1,(140,-400),(130,-290))],'reach':[(-1,(-150,-470),(-232,-540)),(1,(150,-470),(232,-540))],'cape':[(-1,(-190,-500),(-318,-590)),(1,(190,-500),(318,-590))],
+        'fwd':[(-1,(60,-440),(210,-500)),(1,(190,-440),(300,-470))],'face':[(-1,(-170,-440),(-98,-570)),(1,(170,-440),(98,-570))],'hip':[(-1,(-170,-390),(-92,-310)),(1,(170,-390),(92,-310))]}[arms]
+    def hands():
+        for sd,m,e in AR:
+            e=(e[0],e[1]+sin(t*2.3+sd)*6); limb(c,[(sd*72,-494),m,e],44,p['suit'],lw=8)
+            for k in(-.5,0,.5):
+                a=math.atan2(e[1]-m[1],e[0]-m[0])+k; c.move_to(*e); c.line_to(e[0]+cos(a)*44,e[1]+sin(a)*44); c.set_source_rgb(*INK); c.set_line_width(21); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke(); c.move_to(*e); c.line_to(e[0]+cos(a)*42,e[1]+sin(a)*42); c.set_source_rgb(*p['skin']); c.set_line_width(10); c.stroke()
+            ell(c,e[0],e[1],22,20); fs(c,p['skin'],7)
+    if arms!='face': hands()
+    c.translate(0,-540); c.rotate(tilt); c.translate(0,540)
+    for q in(-1,1): c.new_path(); c.move_to(q*30,-524); c.curve_to(q*120,-540,q*170,-620,q*182,-740); c.curve_to(q*120,-690,q*80,-640,q*40,-600); c.close_path(); fs(c,p['lining'],9); 
+    hy=-630
+    for q in(-1,1): c.new_path(); c.move_to(q*70,hy-20); c.line_to(q*132,hy-66); c.line_to(q*80,hy+28); c.close_path(); fs(c,p['skin'],8)
+    curve(c,[(-82,hy-40),(-62,hy-104),(0,hy-118),(62,hy-104),(82,hy-40),(64,hy+44),(0,hy+96),(-64,hy+44)]); fs(c,p['skin'],10)
+    c.new_path(); c.move_to(-88,hy-14); c.curve_to(-108,hy-120,-50,hy-158,0,hy-156); c.curve_to(50,hy-158,108,hy-120,88,hy-14); c.curve_to(74,hy-60,52,hy-82,30,hy-84); c.line_to(0,hy-44); c.line_to(-30,hy-84); c.curve_to(-52,hy-82,-74,hy-60,-88,hy-14); c.close_path(); fs(c,p['hair'],8)
+    c.new_path(); c.move_to(-50,hy-134); c.curve_to(-20,hy-148,10,hy-146,34,hy-136); c.set_source_rgba(.5,.6,.85,.8); c.set_line_width(7); c.stroke()
+    for sd in(-1,1):
+        if eyes>0: glow(c,sd*33,hy-6,50+90*eyes,(1,.15,.25),.25+.45*eyes)
+    for sd in(-1,1):
+        ex,ey=sd*33,hy-6
+        big=1.4 if face=='shock' else 1
+        ell(c,ex,ey,21*big,(14 if face=='smug' else 18)*big); fs(c,(1,.95,.9) if eyes<.7 else (1,.75,.6),7)
+        if eyes>=.9:
+            for r in(13,7): ell(c,ex+look*6,ey,r,r); c.set_source_rgb(*p['eye']); c.set_line_width(4); c.stroke()
+        else: ell(c,ex+look*8,ey+(5 if face=='down' else 0),8 if face!='shock' else 5,9 if face!='shock' else 6); c.set_source_rgb(*p['eye']); c.fill()
+        if face=='down': c.rectangle(ex-26,ey-24,52,20); c.set_source_rgb(*p['skin']); c.fill(); c.move_to(ex-22,ey-4); c.line_to(ex+22,ey-4); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+        a,b={'smug':(-26,-36),'angry':(-18,-42),'shock':(-50,-44),'confused':((-44,-32) if sd<0 else (-24,-34)),'down':(-38,-28)}[face]
+        c.move_to(ex-sd*22,ey+a); c.line_to(ex+sd*25,ey+b); c.set_source_rgb(*p['hair']); c.set_line_width(11); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    c.move_to(-4,hy+12); c.line_to(6,hy+24); c.line_to(-6,hy+26); c.set_source_rgb(*INK); c.set_line_width(6); c.stroke()
+    m=max(mouth,.9 if face=='shock' else 0); oy=hy+48
+    if m>.08:
+        ell(c,0,oy,30,6+19*m); fs(c,(.36,.03,.1),7)
+        for q in(-1,1): c.new_path(); c.move_to(q*8,oy-5-12*m); c.line_to(q*22,oy-4-10*m); c.line_to(q*15,oy+10+4*m); c.close_path(); c.set_source_rgb(1,1,1); c.fill()
+    else:
+        k=8 if face in('smug','angry') else -6
+        c.new_path(); c.move_to(-28,oy-k*.3); c.curve_to(-12,oy+k,12,oy+k,28,oy-k*.3); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+        for q in(-1,1): c.new_path(); c.move_to(q*10,oy+k*.4); c.line_to(q*22,oy+k*.2); c.line_to(q*16,oy+20); c.close_path(); fs(c,(1,1,1),4)
+    if sick>.5:
+        for i in range(3): ell(c,-60+i*58,hy-60+((t*70+i*40)%90),8,13); fs(c,(.6,.85,1),4)
+    if arms=='face': hands()
+    c.restore()
+def bat(c,x,y,s,t,sick=0,flap=14):
+    c.save(); c.translate(x,y); c.scale(s,s); col=mix(hx('3b2a5c'),hx('7fa34a'),sick); f=sin(t*flap)
+    for sd in(-1,1):
+        c.save(); c.scale(sd,1); c.new_path(); c.move_to(40,-10); c.curve_to(110,-90-60*f,190,-110-90*f,260,-60-110*f); c.curve_to(236,-20-60*f,226,10-50*f,222,40-50*f); c.curve_to(196,8-30*f,170,10-20*f,152,44-20*f); c.curve_to(126,14,96,18,76,50); c.curve_to(60,30,50,26,40,30); c.close_path(); fs(c,mix(col,INK,.25),9)
+        c.new_path(); c.move_to(18,-52); c.line_to(50,-116); c.line_to(66,-34); c.close_path(); fs(c,col,8); c.restore()
+    ell(c,0,0,76,72); fs(c,col,10)
+    for sd in(-1,1):
+        if sick>.5:
+            c.new_path(); c.set_source_rgb(1,1,1)
+            for i in range(30): a=i*.5+t*6; c.line_to(sd*28+cos(a)*i*.75,-12+sin(a)*i*.75)
+            c.set_line_width(5); c.stroke()
+        else: ell(c,sd*28,-12,18,18); fs(c,(1,.95,.9),6); ell(c,sd*28,-12,7,8); c.set_source_rgb(*hx('ff3b4e')); c.fill()
+    c.new_path(); c.arc(0,34 if sick<.5 else 50,20,.15*pi if sick<.5 else 1.15*pi,.85*pi if sick<.5 else 1.85*pi); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+    for q in(-1,1): c.new_path(); c.move_to(q*6,46 if sick<.5 else 32); c.line_to(q*17,44 if sick<.5 else 34); c.line_to(q*12,62 if sick<.5 else 52); c.close_path(); c.set_source_rgb(1,1,1); c.fill()
+    c.restore()
+# ---------------------------------------------------------------- GRANDMA
+GR=dict(skin=hx('f3c4a0'),hair=hx('e9e7f2'),hair2=hx('bdb9d2'),card=hx('ff7fa6'),card2=hx('d8527e'),dress=hx('2aa39a'),dress2=hx('1c7770'),stock=hx('cfa98a'),slip=hx('7a5ad6'),bag=hx('8a4b2a'))
+def garlic(c,x,y,s,rot=0):
+    c.save(); c.translate(x,y); c.rotate(rot); c.scale(s,s)
+    c.new_path(); c.move_to(-8,-58); c.curve_to(-12,-30,-54,-26,-54,12); c.curve_to(-54,46,-20,50,0,48); c.curve_to(20,50,54,46,54,12); c.curve_to(54,-26,12,-30,8,-58); c.close_path(); fs(c,hx('f7f1e6'),8)
+    for q in(-1,1): c.move_to(q*3,-36); c.curve_to(q*26,-16,q*28,22,q*10,46); c.set_source_rgb(*hx('b9a7c6')); c.set_line_width(6); c.stroke()
+    c.restore()
+def broom(c,x,y,rot,s=1):
+    c.save(); c.translate(x,y); c.rotate(rot); c.scale(s,s); limb(c,[(0,-430),(0,-200),(0,-40)],18,hx('9a6a3c'),lw=7)
+    c.new_path(); c.move_to(-26,-52); c.line_to(26,-52); c.line_to(66,46); c.line_to(-66,46); c.close_path(); fs(c,hx('f0c35a'),9)
+    for q in(-36,-12,12,36): c.move_to(q*.45,-40); c.line_to(q,42); c.set_source_rgb(*hx('b5852c')); c.set_line_width(5); c.stroke()
+    c.restore()
+def grandma(c,x,y,s,t,mouth=0,arms='bag',eyes='open',look=0,glasses='head',brow=0,tilt=0,sweep=0,flip=1):
+    """origin = floor centre, about 600*s tall"""
+    p=GR; c.save(); c.translate(x,y); c.scale(s*flip,s); b=sin(t*2.2)*4
+    for sd in(-1,1): limb(c,[(sd*36,-130),(sd*38,-70),(sd*38,-30)],34,p['stock'],lw=8); ell(c,sd*46,-14,42,20); fs(c,p['slip'],8); ell(c,sd*60,-26,11,9); fs(c,(1,1,1),4)
+    curve(c,[(-122,-96),(-104,-250),(-66,-336),(0,-352),(66,-336),(104,-250),(122,-96),(0,-78)]); fs(c,p['dress'],10)
+    for i,(a,d) in enumerate(((-70,-130),(-20,-112),(34,-128),(80,-124),(-46,-176),(8,-164),(58,-180))):
+        for k in range(5): ell(c,a+cos(k*1.257)*9,d+sin(k*1.257)*9,6,6); c.set_source_rgb(1,.9,.55); c.fill()
+        ell(c,a,d,5,5); c.set_source_rgb(*p['card2']); c.fill()
+    for sd in(-1,1): curve(c,[(sd*10,-344),(sd*72,-334),(sd*112,-240),(sd*118,-176),(sd*60,-168),(sd*26,-240)]); fs(c,p['card'],9)
+    for i in range(7): ell(c,-42+i*14,-340+16*sin(pi*i/6)+6,8,8); fs(c,(1,1,1),4)
+    R={'bag':((126,-250),(112,-196)),'hip':((150,-262),(96,-206)),'phone':((140,-270),(150,-372)),'point':((140,-290),(226,-322)),'broom':((130,-250),(60+sweep*30,-250)),'call':((150,-290),(96,-410)),'up':((150,-310),(160,-420))}[arms]
+    L=((-126,-250),(-112,-196)) if arms!='broom' else ((-100,-230),(40+sweep*30,-200))
+    if arms in('bag','point','hip'):
+        c.save(); c.translate(-112,-120); c.rotate(.05*sin(t*2)); c.new_path(); c.arc(0,-30,36,pi,2*pi); c.set_source_rgb(*INK); c.set_line_width(22); c.stroke_preserve(); c.set_source_rgb(*p['bag']); c.set_line_width(9); c.stroke(); curve(c,[(-58,-26),(58,-26),(66,46),(-66,46)]); fs(c,p['bag'],9); ell(c,0,-10,11,11); fs(c,hx('ffc93c'),5); c.restore()
+    def arm(sd,A): limb(c,[(sd*70,-316),A[0],A[1]],42,p['card'],lw=8); ell(c,A[1][0],A[1][1],21,20); fs(c,p['skin'],8)
+    if arms=='broom': broom(c,80+sweep*90,-10,-.1+sweep*.28,1.0)
+    arm(-1,L)
+    if arms=='phone':
+        c.save(); c.translate(152,-420); c.rotate(.1); c.rectangle(-32,-56,64,112); fs(c,hx('20202a'),8); c.rectangle(-24,-46,48,86); c.set_source_rgb(.55,.92,1); c.fill(); c.restore(); glow(c,152,-420,150,(.5,.9,1),.45)
+    if arms!='call': arm(1,R)
+    # head
+    c.translate(0,-350); c.rotate(tilt+.02*sin(t*2)); hy=-76+b
+    ell(c,0,hy-112,50,44); fs(c,p['hair'],9)
+    curve(c,[(-106,hy+18),(-112,hy-48),(-64,hy-104),(0,hy-112),(64,hy-104),(112,hy-48),(106,hy+18),(0,hy+60)]); fs(c,p['hair'],9)
+    ell(c,0,hy+6,88,84); fs(c,p['skin'],9)
+    curve(c,[(-90,hy-12),(-86,hy-66),(-30,hy-100),(0,hy-106),(30,hy-100),(86,hy-66),(90,hy-12),(56,hy-46),(0,hy-44),(-56,hy-46)]); fs(c,p['hair'],8)
+    for q in(-1,1): c.new_path(); c.arc(0,hy-112,26,q*.4+1,q*.4+3.2); c.set_source_rgb(*p['hair2']); c.set_line_width(6); c.stroke()
+    def specs(yy):
+        for sd in(-1,1): ell(c,sd*36,yy,30,26); c.set_source_rgba(.75,.95,1,.55); c.fill_preserve(); c.set_source_rgb(*hx('c22f4f')); c.set_line_width(9); c.stroke()
+        c.move_to(-8,yy-4); c.line_to(8,yy-4); c.stroke()
+    for sd in(-1,1):
+        ex,ey=sd*34,hy+6
+        if eyes=='squint': c.move_to(ex-18,ey-2); c.line_to(ex+18,ey+2*sd); c.set_source_rgb(*INK); c.set_line_width(9); c.stroke(); c.move_to(ex-14,ey+14); c.line_to(ex+14,ey+14); c.set_line_width(4); c.stroke()
+        elif eyes=='happy': c.new_path(); c.arc(ex,ey+8,16,1.1*pi,1.9*pi); c.set_source_rgb(*INK); c.set_line_width(8); c.stroke()
+        else:
+            ell(c,ex,ey,15,17); fs(c,(1,1,1),6); ell(c,ex+look*6,ey+1,8,9); c.set_source_rgb(*INK); c.fill()
+            c.rectangle(ex-20,ey-22,40,12); c.set_source_rgb(*p['skin']); c.fill(); c.move_to(ex-17,ey-9); c.line_to(ex+17,ey-9); c.set_source_rgb(*INK); c.set_line_width(6); c.stroke()
+        c.move_to(ex-sd*18,ey-28+10*brow); c.line_to(ex+sd*18,ey-32-4*brow); c.set_source_rgb(*p['hair2']); c.set_line_width(9); c.stroke()
+        ell(c,sd*58,hy+36,17,11); c.set_source_rgba(1,.45,.5,.5); c.fill()
+    c.move_to(-4,hy+20); c.curve_to(10,hy+30,2,hy+36,-8,hy+34); c.set_source_rgb(*INK); c.set_line_width(6); c.stroke()
+    if mouth>.08: ell(c,0,hy+58,17,4+12*mouth); fs(c,(.45,.08,.12),6)
+    elif eyes=='happy': c.new_path(); c.arc(0,hy+44,20,.15*pi,.85*pi); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+    else: c.move_to(-16,hy+58); c.line_to(16,hy+56); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+    specs(hy-74 if glasses=='head' else hy+6)
+    if arms=='call':
+        c.translate(0,350-0); arm(1,R); c.save(); c.translate(100,-424); c.rotate(-.12); c.rectangle(-20,-46,40,92); fs(c,hx('20202a'),7); c.restore()
+    c.restore()
+# ---------------------------------------------------------------- castle
+def moonwin(c,x,y,w,h,t,light=1,moon=False):
+    def arch(): c.new_path(); c.move_to(x-w/2,y+h/2); c.line_to(x-w/2,y-h*.15); c.curve_to(x-w/2,y-h*.4,x-w*.15,y-h*.5,x,y-h*.58); c.curve_to(x+w*.15,y-h*.5,x+w/2,y-h*.4,x+w/2,y-h*.15); c.line_to(x+w/2,y+h/2); c.close_path()
+    arch(); g=cairo.LinearGradient(0,y-h/2,0,y+h/2); g.add_color_stop_rgb(0,*mix((.02,.03,.08),(.10,.16,.42),light)); g.add_color_stop_rgb(1,*mix((.04,.05,.1),(.35,.40,.72),light)); c.set_source(g); c.fill_preserve(); c.save(); c.clip()
+    if moon: glow(c,x+w*.1,y-h*.14,w*.9,(1,.95,.7),.6*light); ell(c,x+w*.1,y-h*.14,w*.27,w*.27); c.set_source_rgb(*mix((.2,.2,.25),(1,.96,.8),light)); c.fill()
+    for i in range(3): ell(c,x-w/2+((i*w*.5+t*14)%(w*1.5))-20,y+h*.28+i*12,w*.3,h*.05); c.set_source_rgba(.75,.8,1,.25*light); c.fill()
+    c.restore(); c.move_to(x,y-h*.55); c.line_to(x,y+h/2); c.move_to(x-w/2,y+h*.02); c.line_to(x+w/2,y+h*.02); c.set_source_rgb(*INK); c.set_line_width(10); c.stroke(); arch(); c.set_source_rgb(*mix(INK,(.36,.34,.50),light)); c.set_line_width(30); c.stroke_preserve(); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+def castle(c,t,cam=0,light=1.,tint=(1,.55,.2),floor=1420,carpet=True):
+    a=mix((.03,.03,.07),(.13,.13,.27),light); b=mix((.02,.02,.05),(.27,.25,.44),light)
+    g=cairo.LinearGradient(0,0,0,floor); g.add_color_stop_rgb(0,*a); g.add_color_stop_rgb(1,*b); c.set_source(g); c.paint()
+    random.seed(7); c.set_line_width(6)
+    for r in range(0,15):
+        for k in range(-1,8):
+            x=k*190+(95 if r%2 else 0)-(cam%190); q=((k+int(cam//190))*7+r*13)%5
+            if q<2: c.rectangle(x+6,r*96+6,178,84); c.set_source_rgba(.7,.68,1,(.05+.04*q)*light); c.fill()
+            c.move_to(x,r*96); c.line_to(x,r*96+96)
+        c.move_to(0,r*96); c.line_to(W,r*96)
+    c.set_source_rgba(*INK,.38); c.stroke()
+    for i in range(-1,4):
+        j=i+int(cam//720); x=i*720+360-(cam%720)
+        moonwin(c,x,700,250,620,t,light,moon=j%2==0)
+        for q in(-1,1):
+            X=x+q*360 if q>0 else None
+            if X is None: continue
+            f=1+.12*sin(t*17+j*3)+.08*sin(t*29+j); glow(c,X,820,300*f,tint,.45*light); c.move_to(X,960); c.line_to(X,870); c.set_source_rgb(*INK); c.set_line_width(34); c.stroke(); c.move_to(X,955); c.line_to(X,872); c.set_source_rgb(*hx('8a6a3c')); c.set_line_width(18); c.stroke()
+            if light>.15:
+                curve(c,[(X,870-100*f),(X+30,820),(X,862),(X-30,820)]); c.set_source_rgb(1,.6,.18); c.fill(); curve(c,[(X,870-60*f),(X+14,836),(X,858),(X-14,836)]); c.set_source_rgb(1,.93,.6); c.fill()
+    g=cairo.LinearGradient(0,floor,0,H); g.add_color_stop_rgb(0,*mix((.05,.05,.09),(.34,.32,.48),light)); g.add_color_stop_rgb(1,*mix((.02,.02,.04),(.09,.08,.15),light)); c.rectangle(0,floor,W,H-floor); c.set_source(g); c.fill()
+    if carpet:
+        c.new_path(); c.move_to(0,floor+90); c.line_to(W,floor+90); c.line_to(W,floor+390); c.line_to(0,floor+390); c.close_path(); c.set_source_rgb(*mix((.06,.02,.04),(.55,.08,.16),light)); c.fill()
+        for yy in(floor+104,floor+376): c.move_to(0,yy); c.line_to(W,yy); c.set_source_rgb(*mix((.1,.08,.04),(.95,.72,.25),light)); c.set_line_width(9); c.stroke()
+    c.set_source_rgb(*INK); c.set_line_width(9); c.move_to(0,floor); c.line_to(W,floor); c.stroke()
