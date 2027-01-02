@@ -21,7 +21,7 @@ while t<end+.7:
     v=.3 if near else ((1.15 if SD and t>SD else .8) if lo<=2 and t>3 else (1.5 if lo>=7 else 1.15)); t+=v/FPS
 main=tmap
 # opening: everyone visible, PICK ONE, quick 3-2-1, then the fight
-teaser=[i*.10/FPS for i in range(int(1.35*FPS))]; main=[t for t in main if t>=teaser[-1]]; NT=len(teaser)
+teaser=[i*.8/FPS for i in range(int(1.35*FPS))]; main=[t for t in main if t>=teaser[-1]]; NT=len(teaser)
 tmap=teaser+main; NB=len(tmap); NF=NB+int(1.3*FPS); tm=np.array(main)
 def ot(ts): return NT/FPS+float(np.interp(ts,tm,np.arange(len(main))/FPS))
 print('length',round(NF/FPS,1),'winner',N[win],'outs',[(round(ot(o),1),N[i]) for o,i in outs])
@@ -123,7 +123,6 @@ def draw(c,n):
         for i in range(len(N)):
             if al[i] and len(fr[q][1][i])<=(3 if dead else cfg.get('low',12)): lo=(len(fr[q][1][i]),i)
     if n<NT:
-        q=n/(NT/3); z=q-int(q); put(c,str(3-int(q)),CX,CY,330,(255,255,255),14,a=1-.35*z,sc=1.25-.35*min(1,z*2.5))
         put(c,'PICK ONE',W/2,y+10,150,(255,214,70),10)
     elif msg: put(c,msg[0],W/2,y,84,tuple(int(255*(v+(1-v)*.4)) for v in msg[1]),8)
     elif ts<2.6: put(c,'CUT ALL THEIR STRINGS',W/2,y-10,88); put(c,'TO KNOCK THEM OUT',W/2,y+88,64,(255,214,70))
@@ -139,7 +138,7 @@ def draw(c,n):
             x0=rg.uniform(0,W); y0=rg.uniform(-900,300)+d*rg.uniform(450,900); c.save(); c.translate(x0,y0); c.rotate(rg.uniform(0,6)+d*5); c.set_source_rgba(*rg.choice(C+[(1,1,1),(1,.84,.27)]),u); c.rectangle(-9,-6,18,12); c.fill(); c.restore()
         put(c,N[win],W/2,790,190,stroke=10,a=u,sc=1+.25*(1-u)); put(c,'WINS!',W/2,990,150,(255,214,70),10,u); put(c,'WHO SHOULD BATTLE NEXT?',W/2,1190,64,a=u)
 def flash(c,n):
-    if NT<=n<NT+5: c.set_source_rgba(1,1,1,.8*(1-(n-NT)/5)); c.paint()
+    if False: c.set_source_rgba(1,1,1,.8*(1-(n-NT)/5)); c.paint()
 def frame(n):
     s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); c=cairo.Context(s); draw(c,n); flash(c,n); s.flush(); return s
 def audio(path):
