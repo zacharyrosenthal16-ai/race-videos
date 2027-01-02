@@ -18,3 +18,11 @@ DONE SO FAR (do not repeat the pair): Medusa/Grim Reaper, vampire/brother, evil 
 Newest example to copy: ep_robot_sister.py. New in toon.py: robot(), sister(), toaster(), charger(), battery(), outlet(), house(), roomdoor(), closet(), bigphone().
 Research Jan 2: @survive.it1 (TikTok, 44K followers) 10 latest: 1.5M, 624K, 133K, and the other seven 8K to 82K. So the format hits sometimes, not every time.
 When a video file is replaced under the same name, upload it with the commit hash in the raw.githubusercontent.com link, because the main link can serve the old copy for a few minutes.
+
+## Opening rule from Jan 3, 2027 (replaces the slow double wheel)
+Why: TikTok's own graph for the Dec 28 draft meme (@why_not_977, 94% For You traffic, ~100 views) showed only about 37% still watching at 2 seconds, about 17% at 6 seconds. TikTok did show it to strangers; they left at the opening. Our wheel stories spend 2.5s on a spinning wheel before anything is at stake.
+- Frame 1: the hunter is already on screen, big and moving, with one plain line such as "MEDUSA IS HUNTING YOU". No spinning wheel for the hunter. It must be clear at once who it is and that YOU are in danger. Not a flash from later in the story (Zach rejected that).
+- Then ONE wheel, "WHO SAVES YOU?", lands by about 3.5 seconds.
+- Story under way by 6 seconds: drop the long VS screen or cut it to about 2 seconds.
+- Narrator starts on the first frame with the danger, for example "Medusa is hunting you. One spin decides who saves you."
+Log it as "opening": "hunter first" so it can be compared with the double-wheel episodes (Medusa, Vampire, Robot).
