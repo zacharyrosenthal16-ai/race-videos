@@ -453,3 +453,194 @@ def brother(c,x,y,s,t,mouth=0,arms='phone',eyes='phone',look=0,brow=0,tilt=0,fli
     elif arms=='hand': arm(-1,(-112,-226),(-40,-236)); phone(-34,-262); arm(1,(128,-262),(196,-290)); 
     elif arms=='hip': arm(-1,(-130,-236),(-84,-180)); arm(1,(130,-236),(84,-180))
     c.restore()
+# ---------------------------------------------------------------- EVIL ROBOT (our own: slate box body, one wide screen for a face)
+ROB=dict(body=hx('46506e'),body2=hx('323a54'),joint=hx('8d98b8'),trim=hx('ff8a2b'),scr=hx('07140f'),led=hx('5dff9a'))
+def rrect(c,x,y,w,h,r):
+    c.new_path(); c.arc(x+w-r,y+r,r,-pi/2,0); c.arc(x+w-r,y+h-r,r,0,pi/2); c.arc(x+r,y+h-r,r,pi/2,pi); c.arc(x+r,y+r,r,pi,1.5*pi); c.close_path()
+def battery(c,x,y,s,v,t=0):
+    """v 0..100"""
+    c.save(); c.translate(x,y); c.scale(s,s); col=(.35,.95,.55) if v>50 else ((1,.78,.25) if v>15 else (1,.25,.25))
+    c.rectangle(104,-26,18,52); fs(c,(.9,.92,1),7); rrect(c,-104,-54,208,108,18); fs(c,(.05,.06,.1),9,(.9,.92,1))
+    if v>0 and (v>15 or sin(t*9)>-.5): c.rectangle(-90,-40,max(8,180*v/100),80); c.set_source_rgb(*col); c.fill()
+    c.restore()
+def robface(c,w,h,t,face,mouth,col,look=0):
+    """drawn round 0,0 inside a w x h screen"""
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgb(*col); e=w*.24
+    bl=(t%3.7)<.10
+    for sd in(-1,1):
+        x=sd*e+look*w*.06; y=-h*.12
+        if face in('evil','scan','angry'):
+            k=.16 if face!='angry' else .24
+            c.new_path(); c.move_to(x-sd*w*.13,y+h*(k)); c.line_to(x+sd*w*.13,y-h*.22 if not bl else y+h*.05); c.line_to(x+sd*w*.13,y+h*.16); c.close_path(); c.fill()
+        elif face=='smug': c.rectangle(x-w*.11,y-h*.02,w*.22,h*.11); c.fill()
+        elif face=='shock': ell(c,x,y,w*.10,h*.19); c.set_line_width(w*.035); c.stroke(); ell(c,x,y,w*.025,h*.05); c.fill()
+        elif face=='load':
+            for i in range(8): a=i*pi/4; c.set_source_rgba(*col,.15+.85*(((i-t*10)%8)/8)); ell(c,x+cos(a)*w*.08,y+sin(a)*w*.08,w*.022,w*.022); c.fill()
+            c.set_source_rgb(*col)
+        elif face=='sleepy': c.move_to(x-w*.10,y+h*.03); c.line_to(x+w*.10,y+h*.03); c.set_line_width(w*.03); c.stroke()
+    y=h*.24
+    if face=='shock': ell(c,0,y+h*.02,w*.06,h*.09+h*.05*mouth); c.fill()
+    elif face=='sleepy': c.move_to(-w*.06,y); c.line_to(w*.06,y); c.set_line_width(w*.03); c.stroke()
+    elif mouth>.08:
+        for i in range(-5,6): q=h*.02+h*.13*mouth*abs(sin(t*31+i*1.9))*(1-abs(i)/8); c.move_to(i*w*.045,y-q); c.line_to(i*w*.045,y+q); c.set_line_width(w*.026); c.stroke()
+    elif face in('evil','smug'): c.new_path(); c.move_to(-w*.16,y-h*.02); c.curve_to(-w*.06,y+h*.10,w*.08,y+h*.10,w*.20,y-h*.08); c.set_line_width(w*.03); c.stroke()
+    else: c.move_to(-w*.13,y); c.line_to(w*.13,y); c.set_line_width(w*.03); c.stroke()
+def robot(c,x,y,s,t,mouth=0,face='evil',arms='down',look=0,tilt=0,power=1.,batt=None,towel=0,rage=0):
+    """origin = floor centre, about 820*s tall. power 1..0 dims the face and droops it"""
+    p=dict(ROB); led=mix(p['led'],(1,.22,.22),rage); led=mix((.10,.16,.14),led,power); c.save(); c.translate(x,y); c.scale(s,s); droop=(1-power)
+    b=sin(t*2.2)*5*power
+    for sd in(-1,1):
+        limb(c,[(sd*66,-250),(sd*72,-150),(sd*72,-50)],40,p['joint'],lw=8)
+        for yy in(-200,-165,-130): c.move_to(sd*70-20,yy); c.line_to(sd*70+20,yy); c.set_source_rgb(*INK); c.set_line_width(5); c.stroke()
+        curve(c,[(sd*72-62,2),(sd*72-56,-52),(sd*72,-76),(sd*72+56,-52),(sd*72+62,2),(sd*72,6)]); fs(c,p['body2'],10)
+    c.translate(0,b+14*droop)
+    A={'down':[(-1,(-196,-400),(-186,-262)),(1,(196,-400),(186,-262))],'reach':[(-1,(-210,-470),(-262,-580)),(1,(210,-470),(262,-580))],'fwd':[(-1,(60,-400),(215,-470)),(1,(200,-420),(318,-450))],'hip':[(-1,(-226,-390),(-142,-296)),(1,(226,-390),(142,-296))],
+       'face':[(-1,(-226,-460),(-176,-620)),(1,(226,-460),(176,-620))],'rack':[(-1,(-226,-500),(-300,-490)),(1,(226,-500),(300,-490))],'chest':[(-1,(-216,-380),(-70,-330)),(1,(226,-390),(142,-296))]}[arms]
+    def drawarms():
+        for sd,m,e in A:
+            limb(c,[(sd*130,-500),m,e],34,p['joint'],lw=8); ell(c,m[0],m[1],25,25); fs(c,p['body2'],7)
+            a=math.atan2(e[1]-m[1],e[0]-m[0])
+            for q in(-.75,0,.75):
+                ax,ay=e[0]+cos(a+q)*46,e[1]+sin(a+q)*46; limb(c,[e,(ax,ay),(ax+cos(a+q*.1)*26,ay+sin(a+q*.1)*26)],13,p['trim'],lw=6)
+            ell(c,e[0],e[1],25,25); fs(c,p['body'],8)
+    if arms not in('face','chest'): drawarms()
+    c.new_path(); c.move_to(-146,-540); c.line_to(146,-540); c.line_to(106,-236); c.line_to(-106,-236); c.close_path(); fs(c,p['body'],12)
+    c.new_path(); c.move_to(-146,-540); c.line_to(-84,-540); c.line_to(-62,-236); c.line_to(-106,-236); c.close_path(); c.set_source_rgba(1,1,1,.10); c.fill()
+    rrect(c,-88,-490,176,120,16); fs(c,p['scr'],8)
+    if batt is None:
+        for i in range(5): q=26+20*sin(t*6+i*1.3)*power; c.rectangle(-66+i*28,-384-q*1.1-10,18,q*1.1); c.set_source_rgb(*led); c.fill()
+    else: battery(c,-8,-430,.62,batt,t)
+    for i in range(3): ell(c,-44+i*44,-320,13,13); fs(c,(p['trim'] if (int(t*4)+i)%3 or power<.3 else (1,.9,.5)) if power>.3 else p['body2'],6)
+    c.rectangle(-96,-282,192,18); fs(c,p['trim'],7)
+    for sd in(-1,1): ell(c,sd*146,-506,40,40); fs(c,p['body2'],9); ell(c,sd*146,-506,13,13); fs(c,p['trim'],5)
+    limb(c,[(0,-536),(0,-580)],44,p['joint'],lw=8)
+    c.translate(0,-570+18*droop); c.rotate(tilt+.20*droop)
+    sw=sin(t*5)*6*power; c.move_to(0,-230); c.line_to(sw,-300); c.set_source_rgb(*INK); c.set_line_width(20); c.stroke(); ell(c,sw,-308,20,20); fs(c,mix(p['body2'],(1,.25,.2),power*(.5+.5*sin(t*8))),7)
+    for sd in(-1,1): rrect(c,sd*176-22,-160,44,84,12); fs(c,p['trim'],8)
+    if power>.1: glow(c,0,-118,330,led,.28*power)
+    rrect(c,-176,-232,352,232,44); fs(c,p['body'],12); rrect(c,-148,-206,296,180,28); fs(c,p['scr'],9)
+    c.save(); c.translate(0,-116)
+    if power>.03: robface(c,270,170,t,face,mouth,led,look)
+    c.restore()
+    c.new_path(); c.move_to(-120,-190); c.line_to(-60,-190); c.line_to(-118,-60); c.line_to(-136,-60); c.close_path(); c.set_source_rgba(1,1,1,.07); c.fill()
+    if towel>0:
+        c.save(); c.translate(0,-500*(1-towel)); wv=[sin(i*2.1)*9 for i in range(8)]
+        curve(c,[(-206,-60+wv[0]),(-214,-210),(-150,-262),(0,-272),(150,-262),(214,-210),(222,20+wv[2]),(150,10+wv[3]),(140,-150),(0,-160),(-130,-150),(-140,-50)]); fs(c,hx('ff9ecb'),11)
+        for q in(178,): c.move_to(q-26,-30); c.line_to(q+38,-26); c.move_to(q-26,-8); c.line_to(q+40,-4)
+        c.set_source_rgb(1,1,1); c.set_line_width(9); c.stroke()
+        for i in range(3):
+            dy=(t*130+i*53)%160; ell(c,-180+i*190,20+dy,7,11); fs(c,(.6,.88,1),4)
+        c.restore()
+    if arms in('face','chest'): c.rotate(-tilt-.2*droop); c.translate(0,570-18*droop); drawarms()
+    c.restore()
+def toaster(c,x,y,s,t,look=0,on=1):
+    c.save(); c.translate(x,y); c.scale(s,s)
+    for sd in(-1,1): ell(c,sd*90,-6,24,12); fs(c,INK,5)
+    for q in(-48,48):
+        rrect(c,q-38,-262-8*sin(t*9+q),76,90,22); fs(c,hx('d99a4e'),8)
+    rrect(c,-150,-216,300,210,52); fs(c,hx('b9c2d6'),12); c.rectangle(-112,-214,90,14); c.set_source_rgb(*INK); c.fill(); c.rectangle(22,-214,90,14); c.fill()
+    rrect(c,-128,-196,60,150,26); c.set_source_rgba(1,1,1,.35); c.fill(); rrect(c,142,-150,34,46,10); fs(c,hx('ff8a2b'),8)
+    for sd in(-1,1):
+        if on: glow(c,sd*52,-116,80,ROB['led'],.6)
+        ell(c,sd*52,-116,33,36); fs(c,ROB['scr'],8); ell(c,sd*52+look*13,-114,15,18); c.set_source_rgb(*ROB['led']); c.fill()
+        c.move_to(sd*18,-150); c.line_to(sd*86,-172); c.set_source_rgb(*INK); c.set_line_width(11); c.stroke()
+    c.move_to(-26,-50); c.line_to(26,-50); c.set_source_rgb(*INK); c.set_line_width(9); c.stroke(); c.restore()
+# ---------------------------------------------------------------- SISTER (wearing YOUR hoodie, bunny slippers)
+SIS=dict(skin=hx('f6c79b'),hair=hx('3a2147'),hair2=hx('6b3f86'),hood=YOU['coat'],hood2=YOU['coat2'],legs=hx('3b3f63'),slip=hx('ff8fb8'),towel=hx('ff9ecb'))
+def charger(c,x,y,s,rot=0):
+    c.save(); c.translate(x,y); c.rotate(rot); c.scale(s,s)
+    c.new_path(); c.move_to(0,40); c.curve_to(10,110,-70,90,-50,150); c.curve_to(-30,200,50,170,34,230); c.set_source_rgb(*INK); c.set_line_width(21); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke_preserve(); c.set_source_rgb(1,1,1); c.set_line_width(10); c.stroke()
+    for q in(-16,16): c.rectangle(q-6,-78,12,40); fs(c,hx('c9d0e0'),5)
+    rrect(c,-42,-46,84,90,18); fs(c,(1,1,1),9); c.new_path(); c.move_to(8,-26); c.line_to(-16,6); c.line_to(0,6); c.line_to(-8,28); c.line_to(18,-6); c.line_to(2,-6); c.close_path(); c.set_source_rgb(*hx('ffb52e')); c.fill(); c.restore()
+def sister(c,x,y,s,t,mouth=0,arms='hip',eyes='bored',look=0,brow=0,tilt=0,flip=1,towel=False,smirk=False):
+    """origin = floor centre, about 560*s tall"""
+    p=SIS; c.save(); c.translate(x,y); c.scale(s*flip,s); b=sin(t*2.3)*3
+    c.save(); c.translate(0,-336); c.rotate(tilt); hy=-66+b
+    if not towel: curve(c,[(-96,hy-30),(-118,hy+60),(-122,hy+170),(-84,hy+196),(0,hy+150),(84,hy+196),(122,hy+170),(118,hy+60),(96,hy-30),(0,hy-90)]); fs(c,p['hair'],9)
+    c.restore()
+    for sd in(-1,1):
+        limb(c,[(sd*34,-150),(sd*36,-80),(sd*36,-28)],38,p['legs'],lw=8)
+        for q in(-10,16): c.save(); c.translate(sd*50+q*sd,-36); c.rotate(sd*.15); ell(c,0,-18,8,22); fs(c,p['slip'],6); c.restore()
+        ell(c,sd*48,-14,44,22); fs(c,p['slip'],8); ell(c,sd*64,-18,4,4); c.set_source_rgb(*INK); c.fill()
+    def hood(): curve(c,[(-98,-118),(-96,-250),(-52,-322),(0,-330),(52,-322),(96,-250),(98,-118),(0,-104)])
+    hood(); fs(c,p['hood'],10); c.move_to(0,-318); c.line_to(0,-112); c.set_source_rgb(*p['hood2']); c.set_line_width(7); c.stroke()
+    curve(c,[(-58,-130),(-46,-190),(46,-190),(58,-130)]); c.set_source_rgb(*p['hood2']); c.set_line_width(7); c.stroke()
+    for q in(-1,1): c.move_to(q*20,-306); c.line_to(q*24,-236); c.set_source_rgb(1,1,1); c.set_line_width(7); c.stroke()
+    def arm(sd,m,e): limb(c,[(sd*70,-292),m,e],44,p['hood'],lw=8); ell(c,e[0]+(e[0]-m[0])*.10,e[1]+(e[1]-m[1])*.10,18,17); fs(c,p['skin'],8)
+    A={'hip':(((-150,-232),(-92,-176)),((150,-232),(92,-176))),'down':(((-116,-230),(-112,-160)),((116,-230),(112,-160))),'hand':(((-150,-232),(-92,-176)),((136,-250),(206,-284))),
+       'charger':(((-150,-232),(-92,-176)),((146,-280),(166,-372))),'shrug':(((-150,-240),(-196,-300)),((150,-240),(196,-300))),'cross':(((-130,-220),(40,-236)),((130,-210),(-40,-206)))}[arms]
+    arm(-1,*A[0]); arm(1,*A[1])
+    if arms=='charger': charger(c,172,-440,.95,.1+.06*sin(t*5))
+    c.save(); c.translate(0,-336); c.rotate(tilt)
+    for sd in(-1,1): ell(c,sd*88,hy+8,15,20); fs(c,p['skin'],8)
+    ell(c,0,hy,88,84); fs(c,p['skin'],9)
+    if towel:
+        curve(c,[(-96,hy-22),(-110,hy-92),(-70,hy-170),(10,hy-206),(84,hy-168),(112,hy-92),(96,hy-22),(0,hy-54)]); fs(c,p['towel'],10)
+        for a,d in(((-70,hy-50),(50,hy-176)),((-20,hy-50),(92,hy-120))): c.move_to(*a); c.curve_to(a[0]+10,a[1]-70,d[0]-50,d[1]+10,*d); c.set_source_rgb(*hx('d9699f')); c.set_line_width(8); c.stroke()
+    else:
+        curve(c,[(-96,hy+6),(-104,hy-58),(-60,hy-108),(0,hy-118),(60,hy-108),(104,hy-58),(96,hy+6),(74,hy-40),(30,hy-34),(-20,hy-44),(-72,hy-30)]); fs(c,p['hair'],9)
+        c.new_path(); c.move_to(-58,hy-84); c.curve_to(-20,hy-104,20,hy-104,50,hy-90); c.set_source_rgb(*p['hair2']); c.set_line_width(9); c.stroke()
+    for sd in(-1,1):
+        ex,ey=sd*35,hy+6; ell(c,ex,ey,22,23); fs(c,(1,1,1),7); ell(c,ex+look*9,ey+(1 if eyes=='open' else 4),10,11); c.set_source_rgb(*INK); c.fill()
+        if eyes!='open':
+            lid=-3 if eyes=='bored' else 2; c.save(); ell(c,ex,ey,23,24); c.clip(); c.rectangle(ex-30,ey-40,60,40+lid); c.set_source_rgb(*hx('c9a2dd')); c.fill(); c.restore(); c.move_to(ex-22,ey+lid); c.line_to(ex+22,ey+lid); c.set_source_rgb(*INK); c.set_line_width(8); c.stroke()
+        for q in(0,1): c.move_to(ex+sd*(18+q*5),ey-4-q*9); c.line_to(ex+sd*(32+q*3),ey-12-q*11)
+        c.set_source_rgb(*INK); c.set_line_width(6); c.stroke()
+        if not towel or True: c.move_to(ex-sd*18,ey-32+12*brow); c.line_to(ex+sd*18,ey-37-3*brow); c.set_source_rgb(*p['hair']); c.set_line_width(8); c.stroke()
+        ell(c,sd*58,hy+36,14,9); c.set_source_rgba(1,.45,.5,.45); c.fill()
+    c.move_to(-4,hy+26); c.line_to(6,hy+27); c.set_source_rgb(*INK); c.set_line_width(6); c.stroke()
+    if mouth>.08: ell(c,0,hy+52,18,4+13*mouth); fs(c,(.45,.08,.12),6)
+    elif smirk: c.new_path(); c.move_to(-18,hy+50); c.curve_to(-4,hy+60,12,hy+58,26,hy+40); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+    else: c.move_to(-16,hy+53); c.line_to(16,hy+49); c.set_source_rgb(*INK); c.set_line_width(7); c.stroke()
+    c.restore(); c.restore()
+# ---------------------------------------------------------------- your house at night
+def outlet(c,x,y,s,empty=True):
+    c.save(); c.translate(x,y); c.scale(s,s); rrect(c,-90,-130,180,260,26); fs(c,(.95,.94,.9),11)
+    for yy in(-58,58):
+        for q in(-22,22): c.rectangle(q-6,yy-24,12,34); c.set_source_rgb(*INK); c.fill()
+        ell(c,0,yy+26,9,9); c.fill()
+    c.restore()
+def house(c,t,cam=0,light=1.,tint=(1,.8,.45),floor=1420,alarm=0.):
+    a=mix((.03,.03,.06),(.20,.22,.42),light); b=mix((.03,.03,.06),(.38,.33,.52),light)
+    g=cairo.LinearGradient(0,0,0,floor); g.add_color_stop_rgb(0,*a); g.add_color_stop_rgb(1,*b); c.set_source(g); c.paint()
+    for i in range(-1,13): x=i*100-(cam%100); c.rectangle(x,0,50,floor); c.set_source_rgba(1,.9,1,.045*light); c.fill()
+    for i in range(-1,4):
+        j=i+int(cam//760); x=i*760+380-(cam%760)
+        moonwin(c,x,660,260,560,t,light,moon=j%2==0)
+        X=x+380; f=1
+        rrect(c,X-95,500,190,230,8); fs(c,mix((.1,.08,.06),hx('b9803f'),light),9); c.rectangle(X-70,526,140,178); c.set_source_rgb(*mix((.06,.07,.1),hx('8fd0d8') if j%2 else hx('ffcf8a'),light)); c.fill()
+        ell(c,X,600,34,32); c.set_source_rgba(*INK,.45); c.fill(); curve(c,[(X-52,704),(X-40,650),(X,640),(X+40,650),(X+52,704)]); c.set_source_rgba(*INK,.45); c.fill()
+        c.move_to(X,1290); c.line_to(X,1010); c.set_source_rgb(*INK); c.set_line_width(24); c.stroke(); c.move_to(X,1286); c.line_to(X,1010); c.set_source_rgb(*mix((.1,.1,.1),hx('c9a25a'),light)); c.set_line_width(10); c.stroke()
+        if light>.1: glow(c,X,980,330,tint,.5*light)
+        c.new_path(); c.move_to(X-50,900); c.line_to(X+50,900); c.line_to(X+86,1030); c.line_to(X-86,1030); c.close_path(); fs(c,mix((.1,.09,.1),tint,light),9)
+    c.rectangle(-10,1290,W+20,floor-1290); c.set_source_rgb(*mix((.05,.05,.08),(.72,.66,.78),light)); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(9); c.stroke(); c.move_to(0,1314); c.line_to(W,1314); c.set_source_rgba(*INK,.4); c.set_line_width(5); c.stroke()
+    g=cairo.LinearGradient(0,floor,0,H); g.add_color_stop_rgb(0,*mix((.05,.04,.05),(.55,.34,.26),light)); g.add_color_stop_rgb(1,*mix((.02,.02,.03),(.20,.11,.12),light)); c.rectangle(0,floor,W,H-floor); c.set_source(g); c.fill()
+    c.set_source_rgba(*INK,.35); c.set_line_width(5)
+    for yy in(1490,1580,1700,1840): c.move_to(0,yy); c.line_to(W,yy)
+    for i in range(-2,8): c.move_to(i*220-(cam%220),floor); c.line_to(i*220-(cam%220),1490); c.move_to(i*260+120-(cam%260),1490); c.line_to(i*260+120-(cam%260),1580); c.move_to(i*300-(cam%300),1580); c.line_to(i*300-(cam%300),1700)
+    c.stroke(); c.set_source_rgb(*INK); c.set_line_width(9); c.move_to(0,floor); c.line_to(W,floor); c.stroke()
+    if alarm>0: c.set_source_rgba(1,.05,.12,.30*alarm*(.6+.4*sin(t*7))); c.paint()
+def roomdoor(c,x,fl,w,h,k,lit,inside=None,lock=0,sign=None):
+    """plain house door; k = how far open (swings left), lit = colour behind it"""
+    c.rectangle(x-w/2-34,fl-h-34,w+68,h+34); fs(c,hx('d8cfe2'),11)
+    c.save(); c.rectangle(x-w/2,fl-h,w,h); c.clip(); g=cairo.LinearGradient(0,fl-h,0,fl); g.add_color_stop_rgb(0,*lit); g.add_color_stop_rgb(1,*mix(lit,(1,1,1),.5)); c.set_source(g); c.paint()
+    if inside: inside()
+    c.restore()
+    ww=w*(1-k*.84); sk=70*k
+    c.new_path(); c.move_to(x-w/2,fl-h); c.line_to(x-w/2+ww,fl-h-sk*.0+sk); c.line_to(x-w/2+ww,fl+sk); c.line_to(x-w/2,fl); c.close_path(); fs(c,hx('8a5bb0'),12)
+    if k<.85:
+        for a,b_ in((.10,.44),(.54,.92)): rrect(c,x-w/2+ww*.16,fl-h*(1-a)+sk*.5,ww*.68,h*(b_-a),min(14,ww*.1)); fs(c,hx('9d6ec4'),8)
+    ell(c,x-w/2+ww*.88,fl-h*.47+sk*.9,20*(1-k*.5),20); fs(c,hx('ffc93c'),8)
+    if sign and k<.3: c.save(); c.translate(x-w/2+ww*.5,fl-h*.74); c.rotate(-.05); c.rectangle(-150,-46,300,92); fs(c,(1,1,1),8); put(c,sign,0,0,64,(60,40,80),0,maxw=270); c.restore()
+    c.rectangle(x-w/2,fl-h,w,h); c.set_source_rgb(*INK); c.set_line_width(11); c.stroke()
+    if lock>0:
+        u=max(.05,back(lock)); c.save(); c.translate(x,fl-h*.5); c.scale(u,u); c.new_path(); c.arc(0,-60,62,pi,2*pi); c.line_to(62,0); c.move_to(-62,-60); c.line_to(-62,0); c.set_source_rgb(*INK); c.set_line_width(46); c.stroke_preserve(); c.set_source_rgb(*hx('c9d0e0')); c.set_line_width(26); c.stroke(); rrect(c,-105,-20,210,170,26); fs(c,hx('ff4d57'),12); ell(c,0,50,20,20); c.set_source_rgb(*INK); c.fill(); c.rectangle(-8,50,16,50); c.fill(); c.restore()
+def closet(c,t,light=.5):
+    c.set_source_rgb(.045,.04,.09); c.paint(); glow(c,540,1000,900,(.25,.22,.5),.5*light)
+    for i in range(7): c.rectangle(0,300+i*240,W,10); c.set_source_rgba(.7,.75,1,.05); c.fill()
+    c.rectangle(-10,330,W+20,26); fs(c,hx('5b4a6b'),8)
+    for i,(x,col,h) in enumerate(((70,'54406f',760),(215,'7a3550',900),(360,'2f5568',700),(740,'6a5a2f',720),(880,'41305e',900),(1020,'2e5f4c',780))):
+        sw=sin(t*2+i)*7; c.new_path(); c.arc(x,318,22,pi,2.4*pi); c.set_source_rgb(.6,.6,.7); c.set_line_width(8); c.stroke()
+        curve(c,[(x-30,372),(x-96,430),(x-84+sw,340+h),(x+sw,352+h),(x+84+sw,340+h),(x+96,430),(x+30,372),(x,392)]); fs(c,mix((.03,.03,.06),hx(col),.75),10)
+def bigphone(c,x,y,s,t,inner,rot=0):
+    c.save(); c.translate(x,y); c.rotate(rot); c.scale(s,s); rrect(c,-330,-560,660,1120,80); fs(c,hx('1b1b26'),14); rrect(c,-290,-516,580,1032,50); c.save(); c.clip(); inner(); c.restore(); c.restore()
