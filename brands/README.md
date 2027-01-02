@@ -25,3 +25,10 @@ Watch it as a 15-year-old scrolling at 1am who swipes at anything even slightly 
 4. Put one line in log.json ("swipe_check") saying what was fixed.
 You cannot hear the audio, so say so rather than claiming it sounds good.
 First outside review of the old 60s version: swiped at 3s; too long, final two slower than the start, "1 LEFT" meant nothing because strings grew back, weak music.
+
+## Read this data BEFORE choosing the day's videos (added Jan 2, 2027; Zach asked whether we really check)
+Views alone hide everything: almost all Shorts here stop at 900 to 1,400. Each run, as part of the analytics step, also call vidiq_channel_analytics (5 credits, no extension needed): dimensions ["video"], metrics views, engagedViews, averageViewPercentage, averageViewDuration, likes, shares, subscribersGained, sort -views, last 14 days. YouTube's numbers lag about 2 to 3 days, so new videos are missing or partial: never judge a partial one.
+Work out per video: engaged rate = engagedViews / views, likes per 1,000 views, shares. Save them in log.json ("yt_stats") once the video is 3+ days old.
+Then choose: within each format, copy what the best-scoring video did (topic, opening, length) and avoid what the worst did. Write one line in log.json ("why") saying which number led to the choice, and tell Zach that reason in the daily message. If no number supports the choice, say it is a guess.
+Keep one of each format a day until the Jan 6 verdict so the test stays fair.
+Seen on Jan 2 (public counts): wheel stories get 11 to 15 likes per 1,000 views, battles 2 to 3, fan clips 3 to 6. December engaged rates: "In this town" cartoon 58%, Ravens knockout 54%, shark 53%, guess the number 53%. Nothing since Dec 30 has passed 2,000 views.
