@@ -7,13 +7,14 @@
   "platform": "youtube",
   "postId": "93bcafa9-0ff0-45dc-8031-5e92e9925226",
   "youtube_id": "XPmeC7QllWE",
-  "status": "posted 2026-12-30 ~16:51 ET",
+  "status": "posted",
   "length": "63s",
   "opening": "old, no teaser",
   "version": "v1 slow",
   "youtube_views": {
    "15h": 817,
-   "39h": 1018
+   "39h": 1018,
+   "63h": 1023
   }
  },
  {
@@ -32,7 +33,8 @@
   "postId": "35eb802a-d305-45f6-be03-be0ae3f9d536",
   "youtube_id": "7wDdSvX2mvY",
   "youtube_views": {
-   "20h": 950
+   "20h": 950,
+   "44h": 1304
   }
  },
  {
@@ -48,8 +50,10 @@
   "note": "Zkg-dbHXmXs is the old 8s cut, private, unscheduled: ignore it",
   "youtube_views": {
    "11h": 503,
-   "36h": 1082
-  }
+   "36h": 1082,
+   "60h": 1122
+  },
+  "status": "posted"
  },
  {
   "date": "2027-01-01",
@@ -58,14 +62,17 @@
   "title": "Pizza vs Burgers vs Tacos: only one survives 🍕 #shorts",
   "length": "14.8s",
   "opening": "pick one 3-2-1",
-  "status": "scheduled",
+  "status": "posted",
   "version": "v2 sudden death",
   "swipe_check": "done Dec 30: rebuilt from 40-60s to 15-18s",
   "type": "battle",
   "publishAt": "2027-01-01T12:07 ET",
   "platform": "youtube",
   "postId": "ee5ba1d0-7724-4d62-85be-1242ae268b6e",
-  "youtube_id": "eR99lm0QYuA"
+  "youtube_id": "eR99lm0QYuA",
+  "youtube_views": {
+   "20h": 906
+  }
  },
  {
   "date": "2026-12-31",
@@ -79,8 +86,10 @@
   "postId": "2688122a-ca7b-4911-a82d-8bf5be7cbbfd",
   "youtube_id": "G9szLQYnO5A",
   "youtube_views": {
-   "16h": 915
-  }
+   "16h": 915,
+   "40h": 1211
+  },
+  "status": "posted"
  },
  {
   "date": "2026-12-31",
@@ -96,7 +105,8 @@
   "postId": "1e4c1c34-8bab-4a6d-b29b-775449da9a75",
   "youtube_id": "e41NvPyZSQM",
   "youtube_views": {
-   "12h": 476
+   "12h": 476,
+   "36h": 996
   }
  },
  {
@@ -107,11 +117,14 @@
   "length": "66.0s",
   "publishAt": "2027-01-01T16:07 ET",
   "platform": "youtube",
-  "status": "scheduled",
+  "status": "posted",
   "swipe_check": "garlic bar now fills from the start of the stat card, castle door opens sooner, dust pile moved clear of captions",
   "note": "Final version. Ignore the private, unscheduled older cuts G8XySI8BcGw (grandma) and -YdlSvFaI08 (little brother). Ends on \"Send this to your brother\".",
   "postId": "cd7ae8ee-a1bf-4bfd-ba3f-41964a9275e5",
-  "youtube_id": "aUGKWarR2hQ"
+  "youtube_id": "aUGKWarR2hQ",
+  "youtube_views": {
+   "16h": 967
+  }
  },
  {
   "date": "2027-01-01",
@@ -121,11 +134,57 @@
   "length": "5.7s",
   "publishAt": "2027-01-01T20:07 ET",
   "platform": "youtube",
-  "status": "scheduled",
+  "status": "posted",
   "swipe_check": "cut the last 3s (repeat ranting, frozen popcorn), slowed the calm start to 1.9s so the text can be read, third text line added",
   "fact_check": "Eagles 4-11 and eliminated after Week 16; next game is Jan 3 vs the 49ers",
   "postId": "59f9115d-7ad6-4b75-95a1-333bc24e66da",
   "youtube_id": "HBBrWM7o_cM",
-  "note": "first \"average fan\" video (Zach, Jan 1). 2Ysrw9LZaw0 is the replaced version, private, unscheduled: ignore it. 71 credits spent on the Jan 1 run, clip re-captioned free"
+  "note": "first \"average fan\" video (Zach, Jan 1). 2Ysrw9LZaw0 is the replaced version, private, unscheduled: ignore it. 71 credits spent on the Jan 1 run, clip re-captioned free",
+  "youtube_views": {
+   "12h": 397
+  }
+ },
+ {
+  "date": "2027-01-02",
+  "type": "battle",
+  "slug": "consoles_1",
+  "matchup": "PlayStation/Xbox/Nintendo",
+  "title": "PlayStation vs Xbox vs Nintendo: only one survives 🎮 #shorts",
+  "length": "18.9s",
+  "opening": "pick one 3-2-1",
+  "version": "v2 sudden death",
+  "publishAt": "2027-01-02T12:07 ET",
+  "platform": "youtube",
+  "status": "scheduled",
+  "swipe_check": "no fix needed: first knockout at 10s, ends 1 string vs 1 string",
+  "postId": "be7b5bc5-2e31-444d-97f5-dcbf47425fa3",
+  "youtube_id": "gIqxrAzI1Ok"
+ },
+ {
+  "date": "2027-01-02",
+  "type": "wheel",
+  "slug": "wheel_robot_sister",
+  "title": "An evil robot hunts you. Your sister saves you. 🔌 #shorts",
+  "length": "69.3s",
+  "publishAt": "2027-01-02T16:07 ET",
+  "platform": "youtube",
+  "status": "scheduled",
+  "swipe_check": "list on the robot made readable, door flies off faster, missing poster tidied, end card charger moved into frame",
+  "postId": "04db8479-b29d-4e5a-86ff-4503d5f91e55",
+  "youtube_id": "J4XUw8cnYbo"
+ },
+ {
+  "date": "2027-01-02",
+  "type": "clip",
+  "slug": "clip_bills_average",
+  "title": "The average Bills fan 😭 #shorts #nfl #bills",
+  "length": "6.4s",
+  "publishAt": "2027-01-02T20:07 ET",
+  "platform": "youtube",
+  "status": "scheduled",
+  "swipe_check": "cut 0.3s off the start and 1.3s off the end, team-colour bar on top so hands are not cut off, second line moved off his face",
+  "fact_check": "Bills 13-2, AFC East champions, before the Week 17 game at Miami; no record is mentioned in the clip",
+  "postId": "bc7925f6-2bc0-4482-b4e9-610e75a9b3b4",
+  "youtube_id": "BQyFZz9MthE"
  }
 ]

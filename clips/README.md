@@ -12,3 +12,5 @@ Rules
 Log in brands/log.json with "type":"clip".
 
 - Run the 1am test in brands/README.md. The turn in the joke should come by about 2.5 seconds: trim the start and end of the 8s clip if needed (the Cowboys clip was cut from 8s to 5.7s).
+- Hands or head cut off at the top, or no empty wall for the text? Put a team-colour bar on top first, then caption.py with y positions [78,200,1620]:
+  `ffmpeg -ss 0.3 -i HD.mp4 -vf "scale=1080:1920,setsar=1,crop=1080:1620:0:0,pad=1080:1920:0:300:color=0x1238b0,drawbox=0:292:1080:10:color=0xd8202f:t=fill" -t 6.4 -crf 15 in.mp4`

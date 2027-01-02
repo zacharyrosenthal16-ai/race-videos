@@ -14,5 +14,7 @@ Recipe
 You cannot hear it: say so.
 Log in brands/log.json with "type":"wheel".
 
-NEXT UP (told Zach, Jan 1; make this for Jan 2 unless he says otherwise, then delete this line): an evil AI robot hunts you, your sister saves you. Original robot design. Ends "Send this to your sister."
+DONE SO FAR (do not repeat the pair): Medusa/Grim Reaper, vampire/brother, evil robot/sister (Jan 2).
+Newest example to copy: ep_robot_sister.py. New in toon.py: robot(), sister(), toaster(), charger(), battery(), outlet(), house(), roomdoor(), closet(), bigphone().
+Research Jan 2: @survive.it1 (TikTok, 44K followers) 10 latest: 1.5M, 624K, 133K, and the other seven 8K to 82K. So the format hits sometimes, not every time.
 When a video file is replaced under the same name, upload it with the commit hash in the raw.githubusercontent.com link, because the main link can serve the old copy for a few minutes.
